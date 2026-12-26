@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogHero from '../components/BlogHero.astro';
+---
+<Base title="Página não encontrada">
+  <BlogHero eyebrow="Erro 404" title="Página não encontrada." text="O conteúdo que você procura não existe ou foi movido.">
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem">
+      <a class="btn btn-gold" href="/">Ir para o início</a>
+      <a class="btn btn-ghost" href="/blog">Ver o blog</a>
+    </div>
+  </BlogHero>
+</Base>

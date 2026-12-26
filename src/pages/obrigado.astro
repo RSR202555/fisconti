@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogHero from '../components/BlogHero.astro';
+import Icon from '../components/Icon.astro';
+import { linkWhatsApp } from '../data/site';
+---
+<Base title="Mensagem enviada">
+  <BlogHero eyebrow="Obrigado" title="Recebemos sua mensagem." text="Em breve entraremos em contato. Se preferir, fale agora mesmo com a gente pelo WhatsApp.">
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem">
+      <a class="btn btn-gold" href={linkWhatsApp()} target="_blank" rel="noopener"><Icon name="whatsapp" /> Falar no WhatsApp</a>
+      <a class="btn btn-ghost" href="/blog">Ler o blog</a>
+    </div>
+  </BlogHero>
+</Base>

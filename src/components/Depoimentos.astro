@@ -1,0 +1,135 @@
+---
+// Mural com os prints originais dos depoimentos. Conteúdo: src/data/depoimentos.json (ou painel /admin).
+// "texto" é a transcrição do print, lida por leitores de tela e buscadores.
+// "proporcao" (largura ÷ altura) define quanto do print aparece no mural, a partir da esquerda; ampliado, ele aparece inteiro.
+import Icon from './Icon.astro';
+import dados from '../data/depoimentos.json';
+import { SITE } from '../data/site';
+
+interface Depoimento { imagem: string; texto: string; proporcao?: number }
+const itens = dados.itens as Depoimento[];
+const largo = (d: Depoimento) => (d.proporcao ?? 1) > 2;
+const colunas = [itens.filter((d) => !largo(d)), itens.filter(largo)];
+---
+<section id="depoimentos" class="section on-dark depoimentos">
+  <div class="papel" aria-hidden="true"></div>
+  <span class="aspas" aria-hidden="true">“</span>
+  <div class="container mural">
+    <div class="coluna">
+      <div class="topo reveal">
+        <span class="eyebrow">Depoimentos</span>
+        <h2>A satisfação de quem <em>confia no nosso trabalho</em>.</h2>
+        {itens.length > 0 ? (
+          <p class="lead">Conversas reais com nossos clientes. Clique em um print para ampliar.</p>
+        ) : (
+          <>
+            <p class="lead">Em breve, as histórias de quem já descomplicou a contabilidade com a Fisconti.</p>
+            <a class="btn btn-ghost" href={SITE.instagram[0].url} target="_blank" rel="noopener"><Icon name="instagram" /> Acompanhe no Instagram</a>
+          </>
+        )}
+      </div>
+      {colunas[0].map((d) => (
+        <div class="reveal reveal-zoom">
+          <button type="button" class="print" data-print>
+            <img src={encodeURI(d.imagem)} alt={`Print de conversa no WhatsApp: ${d.texto}`} style={d.proporcao ? `aspect-ratio:${d.proporcao}` : undefined} loading="lazy" />
+            <span class="lupa" aria-hidden="true">Ampliar</span>
+          </button>
+        </div>
+      ))}
+    </div>
+    {colunas[1].length > 0 && (
+      <div class="coluna">
+        {colunas[1].map((d) => (
+          <div class="reveal reveal-zoom">
+            <button type="button" class="print" data-print>
+              <img src={encodeURI(d.imagem)} alt={`Print de conversa no WhatsApp: ${d.texto}`} style={`aspect-ratio:${d.proporcao}`} loading="lazy" />
+              <span class="lupa" aria-hidden="true">Ampliar</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <dialog class="ampliado" aria-label="Depoimento ampliado" data-ampliado>
+    <button type="button" class="fechar" aria-label="Fechar" data-fechar><Icon name="fechar" /></button>
+    <div class="rolagem" tabindex="0"><img alt="" /></div>
+  </dialog>
+</section>
+
+<style>
+  .depoimentos { position: relative; overflow: hidden; isolation: isolate; }
+  /* Estampa da marca no lugar do papel de parede do WhatsApp */
+  .papel {
+    position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(ellipse at 80% 45%, rgba(191,151,92,.28), transparent 60%),
+      linear-gradient(rgba(6,45,42,.94), rgba(6,45,42,.94)),
+      url('/brand/estampa.png') center/320px;
+  }
+  .aspas {
+    position: absolute; z-index: -1; left: -2vw; top: -5rem; font-family: var(--serif); font-size: clamp(22rem, 46vw, 44rem); line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(191,151,92,.3); pointer-events: none; user-select: none;
+    animation: float 9s ease-in-out infinite;
+  }
+  h2 { color: var(--areia); }
+  em { font-style: italic; color: var(--dourado-claro); }
+  .lead { margin-bottom: 0; }
+  .lead + .btn { margin-top: 1.8rem; }
+
+  .mural { display: grid; grid-template-columns: 1fr 1.45fr; gap: clamp(2.5rem, 5vw, 4.5rem); align-items: center; }
+  .coluna { display: grid; gap: clamp(2rem, 4vw, 3.2rem); min-width: 0; }
+  .coluna:only-child { grid-column: 1 / -1; max-width: 720px; }
+
+  .print {
+    position: relative; display: block; width: 100%; padding: 8px; border: 1px solid rgba(191,151,92,.65); border-radius: 22px;
+    background: #0b141a; cursor: zoom-in; box-shadow: 0 40px 70px -35px rgba(0,0,0,.9), 0 0 0 8px rgba(191,151,92,.08);
+    transform: rotate(var(--giro, 0deg)); transition: transform .6s var(--ease), box-shadow .6s, border-color .4s;
+  }
+  .coluna:first-child .print { --giro: -2deg; }
+  .coluna:last-child > :nth-child(odd) .print { --giro: 1.4deg; }
+  .coluna:last-child > :nth-child(even) .print { --giro: -1.2deg; }
+  .print:hover, .print:focus-visible {
+    transform: scale(1.03); z-index: 2; border-color: var(--dourado-claro);
+    box-shadow: 0 50px 90px -35px #000, 0 0 0 10px rgba(191,151,92,.18);
+  }
+  .print img { width: 100%; object-fit: cover; object-position: left center; border-radius: 15px; }
+  .lupa {
+    position: absolute; right: 1.2rem; bottom: -.9rem; padding: .45rem 1rem; border-radius: 99px; background: var(--dourado-claro); color: var(--verde);
+    font: 600 .68rem var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  }
+
+  .ampliado { width: min(94vw, 1200px); max-width: none; max-height: 92vh; padding: 0; border: 0; background: transparent; overflow: visible; }
+  .ampliado::backdrop { background: rgba(3,22,20,.92); }
+  .ampliado[open] { animation: fade-up .45s var(--ease); }
+  .rolagem { overflow: auto; max-height: 84vh; border-radius: 14px; }
+  .rolagem img { width: 100%; max-width: none; min-width: 760px; }
+  .fechar {
+    display: grid; place-items: center; width: 44px; height: 44px; margin: 0 0 .7rem auto; padding: 0; border: 0; border-radius: 50%;
+    background: var(--dourado-claro); color: var(--verde); cursor: pointer;
+  }
+  .fechar :global(svg) { width: 22px; height: 22px; }
+
+  @media (max-width: 900px) {
+    .mural { grid-template-columns: minmax(0, 1fr); }
+    .print { padding: 5px; }
+    .coluna:first-child .print, .coluna:last-child > :nth-child(n) .print { --giro: 0deg; }
+  }
+</style>
+
+<script>
+  const dialogo = document.querySelector<HTMLDialogElement>('[data-ampliado]');
+  if (dialogo) {
+    const grande = dialogo.querySelector('img')!;
+    document.querySelectorAll('[data-print]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const img = b.querySelector('img')!;
+        grande.src = img.src;
+        grande.alt = img.alt;
+        dialogo.showModal();
+      })
+    );
+    dialogo.querySelector('[data-fechar]')!.addEventListener('click', () => dialogo.close());
+    dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); });
+  }
+</script>

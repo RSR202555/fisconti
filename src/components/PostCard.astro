@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Capa from './Capa.astro';
+import { slugCategoria, formatarData, tempoLeitura } from '../utils/blog';
+
+interface Props { post: CollectionEntry<'blog'>; formato?: 'normal' | 'principal' | 'compacto' }
+const { post, formato = 'normal' } = Astro.props;
+const { title, description, date, category, image, author } = post.data;
+const Titulo = formato === 'principal' ? 'h2' : 'h3';
+---
+<article class:list={['card', formato]}>
+  <div class="thumb"><Capa categoria={category} image={image} /></div>
+  <div class="body">
+    <a class="cat" href={`/blog/categoria/${slugCategoria(category)}`}>{category}</a>
+    <Titulo class="tit"><a href={`/blog/${post.id}`}>{title}</a></Titulo>
+    {formato !== 'compacto' && <p>{description}</p>}
+    <div class="pe">
+      {formato !== 'compacto' && author === 'Ronielder Pires' && <img src="/brand/roni-avatar.jpg" alt="" width="40" height="40" loading="lazy" />}
+      <span>{formato !== 'compacto' && <strong>{author}</strong>}<time datetime={date.toISOString()}>{formatarData(date)}</time></span>
+      <span class="tempo">{tempoLeitura(post.body)} min de leitura</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .card { position: relative; display: flex; flex-direction: column; height: 100%; background: var(--branco); border: 1px solid rgba(6,45,42,.12); border-radius: 14px; overflow: hidden; transition: transform .4s var(--ease), box-shadow .4s; }
+  .card:hover { transform: translateY(-6px); box-shadow: var(--sombra); }
+  .thumb { aspect-ratio: 16/10; overflow: hidden; background: var(--verde); }
+  .body { display: flex; flex-direction: column; flex: 1; padding: 1.5rem 1.6rem 1.6rem; }
+  .cat { position: relative; z-index: 1; align-self: flex-start; margin-bottom: .7rem; font-size: .84rem; font-weight: 600; color: #75562a; text-decoration: none; }
+  .cat:hover { text-decoration: underline; }
+  .tit { font-size: 1.65rem; color: var(--verde); }
+  .tit a { text-decoration: none; }
+  /* O cartão inteiro leva ao artigo */
+  .tit a::after { content: ''; position: absolute; inset: 0; }
+  p { flex: 1; font-size: .95rem; color: var(--texto-suave); }
+  .pe { display: flex; align-items: center; gap: .8rem; padding-top: 1.1rem; border-top: 1px solid rgba(6,45,42,.12); font-size: .84rem; line-height: 1.45; color: var(--texto-suave); }
+  .pe span:not(.tempo) { display: grid; }
+  .pe strong { color: var(--verde); font-weight: 600; }
+  .pe img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .tempo { margin-left: auto; white-space: nowrap; }
+
+  .principal .thumb { flex: 1; min-height: 300px; aspect-ratio: auto; }
+  .principal .body { flex: none; padding: clamp(1.4rem, 3vw, 2.2rem); }
+  .principal .tit { font-size: clamp(1.9rem, 3vw, 2.7rem); }
+  .principal p { font-size: 1.05rem; max-width: 62ch; }
+
+  .compacto { display: grid; grid-template-columns: 38% 1fr; }
+  .compacto .thumb { aspect-ratio: auto; min-height: 160px; }
+  .compacto .body { padding: 1.1rem 1.3rem; justify-content: center; }
+  .compacto .cat { margin-bottom: .35rem; }
+  .compacto .tit { font-size: 1.4rem; margin-bottom: .5rem; }
+  .compacto .pe { flex-wrap: wrap; gap: .1rem .8rem; padding: 0; border: 0; }
+  .compacto .tempo { margin: 0; }
+</style>

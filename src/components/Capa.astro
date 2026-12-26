@@ -1,0 +1,33 @@
+---
+// Capa do artigo: a imagem enviada ou, sem ela, uma arte própria de cada categoria.
+import Icon from './Icon.astro';
+import { VISUAL } from '../utils/blog';
+import type { CATEGORIAS } from '../utils/blog';
+
+interface Props { categoria: (typeof CATEGORIAS)[number]; image?: string | null }
+const { categoria, image } = Astro.props;
+const { icone, palavra, tema } = VISUAL[categoria];
+---
+{image ? (
+  <img class="capa-img" src={image} alt="" loading="lazy" />
+) : (
+  <div class:list={['capa-arte', tema]}>
+    <Icon name={icone} class="capa-ico" />
+    <span>{palavra}</span>
+  </div>
+)}
+
+<style>
+  .capa-img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  .capa-arte { position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; }
+  .verde { background: radial-gradient(circle at 80% 20%, #14524b, var(--verde) 65%); color: var(--areia); --traco: var(--dourado-claro); }
+  .dourado { background: radial-gradient(circle at 80% 20%, #d9b57e, var(--dourado-claro) 65%); color: var(--verde); --traco: var(--verde); }
+  .areia { background: radial-gradient(circle at 80% 20%, #f3eee7, var(--areia) 65%); color: var(--verde); --traco: #85642f; }
+  .capa-arte span { position: absolute; left: 7cqw; bottom: 6cqw; font-family: var(--serif); font-style: italic; font-size: min(17cqw, 34cqh); line-height: 1; }
+  .capa-arte :global(.capa-ico) {
+    position: absolute; right: 2cqw; top: 0; width: auto; max-width: 94cqw; height: 70cqh; stroke-width: .5; color: var(--traco); opacity: .75;
+    transition: transform .9s var(--ease);
+  }
+  :global(a:hover) > .capa-arte :global(.capa-ico), :global(article:hover) .capa-arte :global(.capa-ico) { transform: scale(1.08) rotate(-5deg); }
+  :global(article:hover) .capa-img { transform: scale(1.04); }
+</style>

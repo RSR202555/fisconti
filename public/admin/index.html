@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Painel de publicações | Fisconti</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      /* Identidade Fisconti aplicada ao painel */
+      body { background: #f3f0eb; }
+      [class*='LoginPage'] , section[class*='LoginPage'] { background: #062d2a !important; }
+      [class*='LoginButton'], button[class*='LoginButton'] { background: #bf975c !important; color: #062d2a !important; }
+    </style>
+  </head>
+  <body>
+    <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>
+    <script>
+      // Visualização do post dentro do painel com a cara do site
+      CMS.registerPreviewStyle('/admin/preview.css');
+    </script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import PostCard from '../../components/PostCard.astro';
+import Pergunta from '../../components/Pergunta.astro';
+import { getPosts } from '../../utils/blog';
+
+const posts = await getPosts();
+const [principal, ...resto] = posts;
+const laterais = resto.slice(0, 2);
+const demais = resto.slice(2);
+const usadas = [...new Set(posts.map((p) => p.data.category))];
+---
+<Base title="Blog" description="Conteúdos sobre contabilidade, impostos, MEI, planejamento tributário e gestão para quem empreende.">
+  <section class="faixa on-dark">
+    <div class="container faixa-linha">
+      <h1>Blog Fisconti</h1>
+      <CategoryNav usadas={usadas} />
+    </div>
+  </section>
+
+  <section class="revista">
+    <div class="container">
+      <div class:list={['capa', { vazia: !principal }]}>
+        {principal && <PostCard post={principal} formato="principal" />}
+        <div class="lateral">
+          {laterais.map((post) => <PostCard post={post} formato="compacto" />)}
+          <Pergunta compacta />
+        </div>
+      </div>
+      {demais.length > 0 && (
+        <>
+          <h2>Mais artigos</h2>
+          <div class="grid">{demais.map((post) => <div class="reveal"><PostCard post={post} /></div>)}</div>
+        </>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .faixa { padding: 7.2rem 0 1.8rem; }
+  .faixa-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .faixa h1 { margin: 0; font-size: clamp(2.1rem, 3.4vw, 2.9rem); color: var(--areia); }
+  .faixa :global(.cats) { margin: 0; }
+  .revista { padding: 2rem 0 clamp(4rem, 8vw, 6.5rem); background: var(--areia-2); }
+  .capa { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.5rem; animation: fade-up .9s var(--ease) both; }
+  .capa.vazia { grid-template-columns: minmax(0, 560px); }
+  .lateral { display: grid; gap: 1.5rem; align-content: space-between; min-width: 0; }
+  h2 { margin: 3.5rem 0 1.5rem; color: var(--verde); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; }
+  @media (max-width: 940px) { .capa { grid-template-columns: minmax(0, 1fr); } }
+</style>

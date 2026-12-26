@@ -1,0 +1,38 @@
+---
+// Cartão "qual é a sua dúvida?": a pergunta segue pronta para o WhatsApp.
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+interface Props { compacta?: boolean }
+const { compacta = false } = Astro.props;
+---
+<form class:list={['pergunta', { compacta }]} action={`https://wa.me/${SITE.whatsapp}`} method="get" target="_blank" data-pergunta>
+  <h2>Sua dúvida pode virar o próximo artigo.</h2>
+  <label for="duvida">O que você gostaria de entender melhor?</label>
+  <textarea id="duvida" name="text" rows={compacta ? 2 : 4} required maxlength="500" placeholder="Ex.: posso contratar um funcionário sendo MEI?"></textarea>
+  <button class="btn btn-gold"><Icon name="whatsapp" /> Perguntar ao Roni</button>
+</form>
+
+<style>
+  .pergunta { display: flex; flex-direction: column; height: 100%; padding: 2rem 1.8rem; background: var(--verde); color: var(--areia); border-radius: 14px; }
+  h2 { font-size: 2rem; color: var(--areia); }
+  label { font-size: .92rem; margin-bottom: .6rem; color: rgba(222,215,205,.85); }
+  textarea {
+    flex: 1; min-height: 120px; width: 100%; margin-bottom: 1.2rem; padding: .9rem; resize: vertical; font: 400 1rem/1.6 var(--sans); color: var(--areia);
+    background: rgba(222,215,205,.07); border: 1px solid rgba(222,215,205,.35); border-radius: 8px;
+  }
+  .compacta { padding: 1.4rem 1.5rem; }
+  .compacta h2 { font-size: 1.6rem; margin-bottom: .3em; }
+  .compacta textarea { min-height: 76px; margin-bottom: .9rem; }
+  textarea::placeholder { color: rgba(222,215,205,.6); }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-pergunta]').forEach((f) =>
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const duvida = f.querySelector('textarea')!.value.trim();
+      if (!duvida) return;
+      window.open(`${f.action}?text=${encodeURIComponent(`Olá, Roni! Vim pelo blog e tenho uma dúvida: ${duvida}`)}`, '_blank', 'noopener');
+    })
+  );
+</script>

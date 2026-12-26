@@ -1,0 +1,19 @@
+{
+  "itens": [
+    {
+      "imagem": "/depoimento 03.jpeg",
+      "proporcao": 1.57,
+      "texto": "Fala Roni, me sinto satisfeito com nossa parceria, vejo sua dedicação e como se importa com a minha empresa, em sempre me informar sobre as mudanças, sobre o que estou pagando, sinto que essa nossa parceria ajuda no desenvolvimento da minha empresa. Valeu pelo empenho."
+    },
+    {
+      "imagem": "/depoimento 01.jpeg",
+      "proporcao": 2.79,
+      "texto": "Tenho muita satisfação em contar com seu trabalho e acompanhar de perto a seriedade com que conduz a nossa parceria. Sua dedicação, atenção e a maneira como busca sempre orientar e encontrar as melhores soluções fazem toda a diferença. É muito bom poder contar com um profissional em quem confiamos e que demonstra, em cada atendimento, o cuidado e a responsabilidade com o nosso negócio. Que continue exercendo seu trabalho com essa excelência e conquistando cada vez mais reconhecimento e sucesso!"
+    },
+    {
+      "imagem": "/depoimento 02.jpeg",
+      "proporcao": 2.71,
+      "texto": "Gostaria de destacar o profissionalismo do meu contador, um profissional de competência, responsabilidade e comprometimento, sempre indo além das obrigações contábeis. Admiro seu trabalho e um dos diferenciais é a proatividade, de sempre estar atento a antecipar situações, transmissão de informações com clareza e atento a orientar e evitar erros. Muito sucesso e que continue a crescer! Palavras de verdade sobre você e seu profissionalismo."
+    }
+  ]
+}

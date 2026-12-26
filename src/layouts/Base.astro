@@ -1,0 +1,120 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string | null;
+  type?: 'website' | 'article';
+  schema?: Record<string, unknown>;
+}
+const { title, description = SITE.descricao, image, type = 'website', schema } = Astro.props;
+const fullTitle = title ? `${title} | Fisconti Soluções Contábeis` : 'Fisconti Soluções Contábeis | Contabilidade descomplicada';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = image ? new URL(image, Astro.site) : null;
+
+const businessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AccountingService',
+  name: SITE.nome,
+  description: SITE.descricao,
+  url: Astro.site?.toString(),
+  telephone: '+' + SITE.whatsapp,
+  email: SITE.email,
+  areaServed: 'BR',
+  address: { '@type': 'PostalAddress', addressLocality: 'Sátiro Dias', addressRegion: 'BA', addressCountry: 'BR' },
+  sameAs: SITE.instagram.map((i) => i.url),
+};
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#062D2A" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Fisconti Soluções Contábeis" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Blog Fisconti" href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap"
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(schema ?? businessSchema)} />
+  </head>
+  <body>
+    <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
+    <div class="progress" aria-hidden="true"></div>
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppFloat />
+    <script>
+      const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // 1) Entrada ao rolar, com atraso escalonado entre irmãos (cards em grade)
+      document.querySelectorAll<HTMLElement>('.reveal').forEach((el) => {
+        const irmaos = [...(el.parentElement?.children ?? [])].filter((c) => c.classList.contains('reveal'));
+        const i = irmaos.indexOf(el);
+        if (i > 0) el.style.setProperty('--d', `${Math.min(i, 6) * 0.11}s`);
+      });
+      const io = new IntersectionObserver(
+        (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } }),
+        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      );
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // 2) Barra de progresso + parallax (um único rAF por frame)
+      const root = document.documentElement;
+      const parallax = [...document.querySelectorAll<HTMLElement>('[data-parallax]')];
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const max = root.scrollHeight - innerHeight;
+          root.style.setProperty('--p', String(max > 0 ? scrollY / max : 0));
+          if (!reduz) {
+            parallax.forEach((el) => {
+              const r = el.getBoundingClientRect();
+              const centro = r.top + r.height / 2 - innerHeight / 2;
+              el.style.setProperty('--py', `${(centro * -Number(el.dataset.parallax || 0.1)).toFixed(1)}px`);
+            });
+          }
+          ticking = false;
+        });
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', onScroll);
+      onScroll();
+
+      // 3) Movimento do mouse no hero
+      const hero = document.querySelector<HTMLElement>('[data-hero]');
+      if (hero && !reduz && matchMedia('(pointer: fine)').matches) {
+        hero.addEventListener('pointermove', (e) => {
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+          hero.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+        });
+      }
+    </script>
+  </body>
+</html>

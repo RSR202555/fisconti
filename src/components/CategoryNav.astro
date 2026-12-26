@@ -1,0 +1,22 @@
+---
+import { CATEGORIAS, slugCategoria } from '../utils/blog';
+interface Props { ativa?: string; usadas: string[] }
+const { ativa, usadas } = Astro.props;
+const lista = CATEGORIAS.filter((c) => usadas.includes(c));
+---
+<nav class="cats" aria-label="Categorias do blog">
+  <a href="/blog" aria-current={!ativa ? 'page' : undefined}>Todos</a>
+  {lista.map((c) => (
+    <a href={`/blog/categoria/${slugCategoria(c)}`} aria-current={ativa === c ? 'page' : undefined}>{c}</a>
+  ))}
+</nav>
+
+<style>
+  .cats { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+  .cats a {
+    padding: .55rem 1rem; border: 1px solid rgba(222,215,205,.3); border-radius: 100px; text-decoration: none;
+    font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--areia); transition: all .25s;
+  }
+  .cats a:hover { border-color: var(--dourado-claro); color: var(--dourado-claro); }
+  .cats a[aria-current='page'] { background: var(--dourado-claro); border-color: var(--dourado-claro); color: var(--verde); }
+</style>

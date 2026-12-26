@@ -1,0 +1,25 @@
+---
+interface Props { eyebrow: string; title: string; text?: string }
+const { eyebrow, title, text } = Astro.props;
+---
+<section class="blog-hero on-dark">
+  <div class="container">
+    <span class="eyebrow">{eyebrow}</span>
+    <h1>{title}</h1>
+    {text && <p class="lead">{text}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .blog-hero { padding: 10rem 0 4rem; background: linear-gradient(rgba(6,45,42,.86), rgba(6,45,42,.86)), url('/brand/estampa.png') right center/340px; position: relative; }
+  .blog-hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--verde) 40%, rgba(6,45,42,0)); }
+  .blog-hero .container { position: relative; }
+  h1 { color: var(--areia); max-width: 20ch; font-size: clamp(2.4rem, 5vw, 4rem); }
+  .blog-hero .container > * { animation: fade-up 1.1s var(--ease) both; }
+  .blog-hero .container > :nth-child(1) { animation-delay: .15s; }
+  .blog-hero .container > :nth-child(2) { animation-delay: .3s; }
+  .blog-hero .container > :nth-child(3) { animation-delay: .45s; }
+  .blog-hero .container > :nth-child(4) { animation-delay: .6s; }
+  .blog-hero .container > :nth-child(n+5) { animation-delay: .75s; }
+</style>

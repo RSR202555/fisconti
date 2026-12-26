@@ -1,0 +1,128 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, slugCategoria, formatarData, tempoLeitura } from '../../utils/blog';
+import { linkWhatsApp } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, relacionados: posts.filter((p) => p.id !== post.id && p.data.category === post.data.category).slice(0, 3) },
+  }));
+}
+
+const { post, relacionados } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, category, image, author } = post.data;
+const url = new URL(Astro.url.pathname, Astro.site).toString();
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  author: { '@type': 'Person', name: author },
+  publisher: { '@type': 'Organization', name: 'Fisconti Soluções Contábeis' },
+  ...(image ? { image: new URL(image, Astro.site).toString() } : {}),
+};
+---
+<Base title={title} description={description} image={image} type="article" schema={schema}>
+  <article>
+    <header class="post-hero on-dark">
+      <div class="container narrow">
+        <a href="/blog" class="voltar">← Voltar ao blog</a>
+        <div class="meta">
+          <a href={`/blog/categoria/${slugCategoria(category)}`}>{category}</a>
+          <span>·</span>
+          <time datetime={date.toISOString()}>{formatarData(date)}</time>
+          <span>·</span>
+          <span>{tempoLeitura(post.body)} min de leitura</span>
+        </div>
+        <h1>{title}</h1>
+        <p class="lead">{description}</p>
+        <p class="autor">Por <strong>{author}</strong></p>
+      </div>
+    </header>
+
+    {image && (
+      <div class="container narrow capa"><img src={image} alt="" /></div>
+    )}
+
+    <div class="container narrow prose">
+      <Content />
+    </div>
+
+    <aside class="container narrow">
+      <div class="cta">
+        <div>
+          <h2>Ficou com alguma dúvida?</h2>
+          <p>Fale com a Fisconti e receba uma orientação para o seu caso.</p>
+        </div>
+        <a class="btn btn-gold" href={linkWhatsApp(`Olá! Li o artigo "${title}" e gostaria de conversar.`)} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> Falar no WhatsApp
+        </a>
+      </div>
+      <div class="share">
+        <span>Compartilhar:</span>
+        <a href={`https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`} target="_blank" rel="noopener">WhatsApp</a>
+        <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`} target="_blank" rel="noopener">LinkedIn</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener">Facebook</a>
+      </div>
+    </aside>
+  </article>
+
+  {relacionados.length > 0 && (
+    <section class="section on-sand">
+      <div class="container">
+        <h2 class="rel-title">Leia também</h2>
+        <div class="grid">{relacionados.map((p) => <div class="reveal"><PostCard post={p} /></div>)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .narrow { width: min(100% - 2.5rem, 760px); }
+  .post-hero { padding: 9.5rem 0 4rem; }
+  .voltar { display: inline-block; margin-bottom: 2rem; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: rgba(222,215,205,.7); }
+  .voltar:hover { color: var(--dourado-claro); }
+  .meta { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(222,215,205,.7); margin-bottom: 1.2rem; }
+  .meta a { color: var(--dourado-claro); text-decoration: none; font-weight: 600; }
+  h1 { color: var(--areia); font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  .autor { font-size: .85rem; color: rgba(222,215,205,.7); margin: 0; }
+  .capa { margin-top: -2rem; }
+  .capa img { width: 100%; border-radius: var(--raio); box-shadow: var(--sombra); }
+
+  .prose { padding: 3.5rem 0 2rem; font-size: 1.06rem; line-height: 1.85; color: #263230; }
+  .prose :global(h2) { font-size: 2.1rem; color: var(--verde); margin: 2.2em 0 .6em; }
+  .prose :global(h3) { font-size: 1.55rem; color: var(--verde); margin: 1.8em 0 .5em; }
+  .prose :global(a) { color: var(--verde); text-decoration-color: var(--dourado); text-underline-offset: 3px; }
+  .prose :global(ul), .prose :global(ol) { padding-left: 1.3rem; }
+  .prose :global(li) { margin-bottom: .4rem; }
+  .prose :global(li::marker) { color: var(--dourado); }
+  .prose :global(blockquote) { margin: 2rem 0; padding: .4rem 0 .4rem 1.5rem; border-left: 2px solid var(--dourado); font-family: var(--serif); font-size: 1.45rem; font-style: italic; color: var(--verde); }
+  .prose :global(img) { border-radius: var(--raio); margin: 2rem 0; }
+  .prose :global(strong) { color: var(--verde); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  .prose :global(th), .prose :global(td) { border-bottom: 1px solid rgba(6,45,42,.15); padding: .7rem; text-align: left; }
+
+  .cta { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; background: var(--verde); color: var(--areia); padding: 2.2rem; border-radius: var(--raio); }
+  .cta h2 { color: var(--areia); font-size: 1.9rem; margin-bottom: .2em; }
+  .cta p { margin: 0; color: rgba(222,215,205,.8); }
+  .share { display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center; margin: 2rem 0 4.5rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; }
+  .share span { color: var(--texto-suave); }
+  .share a { color: var(--verde); font-weight: 600; text-decoration: none; }
+  .share a:hover { color: var(--dourado); }
+  .rel-title { color: var(--verde); margin-bottom: 2rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+  .post-hero .container > * { animation: fade-up 1.1s var(--ease) both; }
+  .post-hero .container > :nth-child(1) { animation-delay: .15s; }
+  .post-hero .container > :nth-child(2) { animation-delay: .3s; }
+  .post-hero .container > :nth-child(3) { animation-delay: .45s; }
+  .post-hero .container > :nth-child(4) { animation-delay: .6s; }
+  .post-hero .container > :nth-child(n+5) { animation-delay: .75s; }
+</style>

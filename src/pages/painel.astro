@@ -1,0 +1,160 @@
+---
+import '../styles/global.css';
+import '../styles/painel.css';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import { CATEGORIAS, VISUAL } from '../utils/blog';
+
+const abas = [
+  { id: 'contatos', nome: 'Contatos', icone: 'pessoas' },
+  { id: 'blog', nome: 'Blog', icone: 'educacao' },
+  { id: 'ajustes', nome: 'Ajustes', icone: 'escudo' },
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Painel | Fisconti</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@400;500;600&display=swap" />
+  </head>
+  <body class="painel" data-visual={JSON.stringify(VISUAL)}>
+    <main id="entrada">
+      <div class="marca">
+        <Logo />
+        <p>Cada contato aqui é alguém que quer <em>descomplicar</em> a própria empresa.</p>
+      </div>
+      <form id="login">
+        <h1>Entrar no painel</h1>
+        <label>E-mail<input name="email" type="email" required autocomplete="username" /></label>
+        <label>Senha<input name="senha" type="password" required autocomplete="current-password" /></label>
+        <p class="erro" role="alert" hidden></p>
+        <button class="btn btn-green">Entrar</button>
+      </form>
+    </main>
+
+    <div id="app" hidden>
+      <aside>
+        <Logo />
+        <nav aria-label="Painel">
+          {abas.map((a) => (
+            <button data-aba={a.id}><Icon name={a.icone} /><span>{a.nome}</span>{a.id === 'contatos' && <b id="badge" hidden></b>}</button>
+          ))}
+        </nav>
+        <div class="rodape">
+          <a href="/" target="_blank"><Icon name="online" /><span>Ver o site</span></a>
+          <button id="sair"><Icon name="seta" /><span>Sair</span></button>
+        </div>
+      </aside>
+
+      <main>
+        <section id="contatos">
+          <header class="cabeca">
+            <div><h1 id="saudacao"></h1><p id="resumo">Carregando os contatos…</p></div>
+          </header>
+
+          <div class="topo">
+            <div class="proximo" id="proximo"></div>
+            <div class="cartao grafico">
+              <div class="grafico-topo">
+                <h2>Últimos 14 dias</h2>
+                <ul class="legenda"><li class="c">Clicaram na oferta</li><li class="l">Deixaram os dados</li></ul>
+              </div>
+              <dl class="totais">
+                <div><dd id="t-cliques">–</dd><dt>cliques</dt></div>
+                <div><dd id="t-leads">–</dd><dt>contatos</dt></div>
+                <div><dd id="t-taxa">–</dd><dt>de quem clica deixa os dados</dt></div>
+              </dl>
+              <div id="plot"></div>
+              <details class="tabela"><summary>Ver em tabela</summary><div id="tabela"></div></details>
+            </div>
+          </div>
+
+          <div class="barra-quadro">
+            <h2>Acompanhamento</h2>
+            <input id="busca" type="search" aria-label="Buscar contato" placeholder="Buscar por nome, e-mail, telefone ou CNPJ" />
+          </div>
+          <div id="quadro"></div>
+        </section>
+
+        <section id="blog" hidden>
+          <div id="posts">
+            <header class="cabeca">
+              <div><h1>Blog</h1><p id="resumo-blog"></p></div>
+              <button class="btn btn-green" id="novo-post">Escrever artigo</button>
+            </header>
+            <div class="chips" id="filtro-posts" role="group" aria-label="Mostrar">
+              <button data-f="" aria-pressed="true">Todos</button><button data-f="sim" aria-pressed="false">Publicados</button><button data-f="nao" aria-pressed="false">Rascunhos</button>
+            </div>
+            <div id="lista-posts"></div>
+          </div>
+
+          <form id="editor" hidden>
+            <header class="cabeca">
+              <div><button type="button" class="voltar" id="cancelar">← Voltar aos artigos</button><h1 id="titulo-editor"></h1></div>
+              <div class="acoes">
+                <label class="chave"><input type="checkbox" name="publicado" /><i></i><span>Publicado no site</span></label>
+                <button class="btn btn-green">Salvar</button>
+              </div>
+            </header>
+            <div class="mesa">
+              <div class="cartao campos">
+                <label>Título<input name="titulo" required maxlength="160" /></label>
+                <label>Resumo<textarea name="descricao" rows="3" required maxlength="300"></textarea></label>
+                <div class="linha">
+                  <label>Categoria<select name="categoria">{CATEGORIAS.map((c) => <option>{c}</option>)}</select></label>
+                  <label>Data<input name="data" type="date" required /></label>
+                  <label>Autor<input name="autor" required /></label>
+                </div>
+                <label>Imagem de capa (JPG, PNG ou WebP, até 5 MB)<input name="arquivo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+                <div>
+                  <div class="formatos" role="group" aria-label="Formatação">
+                    <button type="button" data-md="## |">Subtítulo</button><button type="button" data-md="**|**"><strong>Negrito</strong></button><button type="button" data-md="- |">Lista</button><button type="button" data-md="> |">Citação</button><button type="button" data-md="[|](https://)">Link</button>
+                  </div>
+                  <label>Conteúdo<textarea name="conteudo" rows="20" required></textarea></label>
+                </div>
+                <button type="button" class="perigo" id="excluir-post">Excluir artigo</button>
+              </div>
+              <div class="cartao previa">
+                <h2>Prévia</h2>
+                <div id="capa" hidden><img alt="Capa do artigo" /><button type="button" id="tirar-capa">Remover capa</button></div>
+                <iframe id="previa" title="Prévia do artigo" sandbox=""></iframe>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section id="ajustes" hidden>
+          <header class="cabeca"><div><h1>Ajustes</h1><p id="conta"></p></div></header>
+          <div class="duas">
+            <form id="form-ajustes" class="cartao campos">
+              <h2>Publicação do blog</h2>
+              <p>Com o endereço preenchido, o site se atualiza sozinho quando um artigo publicado muda.</p>
+              <label>Endereço de publicação (Netlify → Build hooks)<input name="url" type="url" placeholder="https://api.netlify.com/build_hooks/…" /></label>
+              <div class="acoes"><button class="btn btn-green">Salvar</button><button type="button" class="btn btn-outline" id="publicar">Atualizar o site agora</button></div>
+            </form>
+            <form id="form-senha" class="cartao campos">
+              <h2>Alterar senha</h2>
+              <p>Use pelo menos 10 caracteres, só para este painel.</p>
+              <label>Nova senha<input name="nova" type="password" required minlength="10" autocomplete="new-password" /></label>
+              <label>Repita a nova senha<input name="repete" type="password" required minlength="10" autocomplete="new-password" /></label>
+              <div class="acoes"><button class="btn btn-green">Alterar senha</button></div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="ficha" aria-labelledby="ficha-nome"></dialog>
+    <div id="aviso" role="status" hidden></div>
+    <template id="i-whatsapp"><Icon name="whatsapp" /></template>
+    <template id="i-email"><Icon name="email" /></template>
+    <template id="i-fechar"><Icon name="fechar" /></template>
+    <template id="i-predio"><Icon name="predio" /></template>
+    {[...new Set(Object.values(VISUAL).map((v) => v.icone))].map((i) => <template id={`i-${i}`}><Icon name={i} /></template>)}
+    <script>import '../scripts/painel';</script>
+  </body>
+</html>

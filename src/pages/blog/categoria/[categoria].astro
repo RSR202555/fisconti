@@ -1,0 +1,33 @@
+---
+import Base from '../../../layouts/Base.astro';
+import BlogHero from '../../../components/BlogHero.astro';
+import CategoryNav from '../../../components/CategoryNav.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Pergunta from '../../../components/Pergunta.astro';
+import { getPosts, slugCategoria } from '../../../utils/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const usadas = [...new Set(posts.map((p) => p.data.category))];
+  return usadas.map((cat) => ({
+    params: { categoria: slugCategoria(cat) },
+    props: { cat, posts: posts.filter((p) => p.data.category === cat), usadas },
+  }));
+}
+const { cat, posts, usadas } = Astro.props;
+---
+<Base title={`${cat} | Blog`} description={`Artigos sobre ${cat.toLowerCase()} no blog da Fisconti.`}>
+  <BlogHero eyebrow="Blog Fisconti" title={cat}>
+    <CategoryNav usadas={usadas} ativa={cat} />
+  </BlogHero>
+  <section class="section">
+    <div class="container grid">
+      {posts.map((post) => <div class="reveal"><PostCard post={post} /></div>)}
+      <div class="reveal"><Pergunta /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.6rem; }
+</style>

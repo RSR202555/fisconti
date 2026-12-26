@@ -1,0 +1,221 @@
+---
+// Oferta "Diagnóstico gratuito". Cliques e respostas vão para o Supabase e aparecem em /painel.
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+const descobertas = [
+  'Se o regime tributário atual é o mais adequado para você',
+  'Se há imposto sendo pago além do necessário',
+  'O que ajustar primeiro para ficar em dia e economizar',
+];
+---
+<section id="oferta" class="section oferta" data-oferta data-whatsapp={SITE.whatsapp}>
+  <div class="container oferta-grid">
+    <div class="reveal">
+      <span class="eyebrow">Diagnóstico gratuito</span>
+      <h2>Sua empresa está pagando <em>imposto a mais</em>?</h2>
+      <p class="intro">Muita gente só descobre depois de anos. Peça uma análise da Fisconti, sem custo e sem compromisso, e saiba:</p>
+      <ul>
+        {descobertas.map((d) => <li><Icon name="escudo" /><span>{d}</span></li>)}
+      </ul>
+    </div>
+
+    <div class="cartao reveal reveal-right" data-estado="fechado">
+      <div class="face capa">
+        <p class="rotulo">Diagnóstico da sua empresa</p>
+        <dl aria-hidden="true">
+          <div><dt>Regime ideal</dt><dd>Lorem ipsum</dd></div>
+          <div><dt>Imposto pago a mais</dt><dd>R$ 00.000</dd></div>
+          <div><dt>Pontos de atenção</dt><dd>Lorem dolor sit</dd></div>
+        </dl>
+        <div class="grafico" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="selo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3M12 14.5v2" /></svg>
+          <p>O que os números da sua empresa revelam?</p>
+          <button type="button" class="btn btn-gold" data-abrir>Quero descobrir</button>
+          <small>Grátis e sem compromisso</small>
+        </div>
+      </div>
+
+      <form class="face" novalidate>
+        <h3 tabindex="-1">Falta pouco. Para quem é o diagnóstico?</h3>
+        <label>Nome<input name="nome" required minlength="2" maxlength="120" autocomplete="name" /></label>
+        <div class="dupla">
+          <label>WhatsApp<input name="whatsapp" type="tel" inputmode="tel" required autocomplete="tel-national" placeholder="(00) 00000-0000" /></label>
+          <label>E-mail<input name="email" type="email" required maxlength="160" autocomplete="email" /></label>
+        </div>
+        <fieldset>
+          <legend>Sua empresa é</legend>
+          <label><input type="radio" name="empresa" value="mei" required /><span>MEI</span></label>
+          <label><input type="radio" name="empresa" value="cnpj" /><span>Outro CNPJ</span></label>
+          <label><input type="radio" name="empresa" value="sem" /><span>Ainda não abri</span></label>
+        </fieldset>
+        <label data-cnpj>CNPJ (opcional)<input name="cnpj" autocomplete="off" maxlength="18" placeholder="00.000.000/0000-00" /></label>
+        <p class="sr-only" aria-hidden="true"><label>Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label></p>
+        <label class="aceite"><input type="checkbox" name="consentimento" required /><span>Concordo com o uso dos meus dados para este contato, conforme a <a href="/politica-de-privacidade" target="_blank">Política de Privacidade</a>.</span></label>
+        <p class="aviso" role="alert" hidden></p>
+        <a class="btn btn-ghost" data-zap target="_blank" rel="noopener" hidden><Icon name="whatsapp" /> Enviar pelo WhatsApp</a>
+        <button class="btn btn-gold" type="submit">Quero meu diagnóstico gratuito</button>
+      </form>
+
+      <div class="face fim" role="status">
+        <Icon name="escudo" />
+        <h3 tabindex="-1" data-obrigado>Pedido recebido!</h3>
+        <p>A equipe da Fisconti vai falar com você pelo WhatsApp para iniciar a avaliação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oferta { background: linear-gradient(120deg, #b58c50, var(--dourado-claro) 45%, #d0aa70); color: var(--verde); overflow: hidden; }
+  .oferta-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2.5rem, 6vw, 5.5rem); align-items: center; }
+  .eyebrow { color: var(--verde); font-weight: 600; }
+  h2 { font-size: clamp(2.4rem, 4.6vw, 4rem); color: var(--verde); }
+  em { font-style: italic; color: inherit; }
+  .intro { font-size: 1.08rem; }
+  ul { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: .9rem; font-weight: 500; }
+  li { display: flex; gap: .9rem; align-items: center; }
+  li :global(svg) { width: 26px; height: 26px; flex: none; }
+
+  .cartao { display: grid; background: var(--verde); color: var(--areia); border-radius: 18px; overflow: hidden; box-shadow: 0 50px 80px -40px rgba(6,45,42,.9); }
+  .face { grid-area: 1 / 1; min-width: 0; padding: clamp(1.5rem, 3.5vw, 2.6rem); visibility: hidden; opacity: 0; transition: opacity .5s, visibility .5s; }
+  [data-estado='fechado'] .capa, [data-estado='aberto'] form, [data-estado='enviado'] .fim { visibility: visible; opacity: 1; }
+
+  /* Capa: relatório borrado que desperta a curiosidade */
+  .capa { position: relative; display: flex; flex-direction: column; gap: 1.6rem; }
+  .rotulo { margin: 0; font-size: .74rem; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; color: var(--dourado-claro); }
+  dl { margin: 0; display: grid; gap: 1.1rem; }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(222,215,205,.14); }
+  dd { margin: 0; font-family: var(--serif); font-size: 1.6rem; line-height: 1.1; filter: blur(8px); user-select: none; }
+  .grafico { flex: 1; min-height: 120px; display: flex; align-items: flex-end; gap: 6%; filter: blur(6px); opacity: .6; }
+  .grafico i { flex: 1; background: var(--dourado-claro); height: 40%; }
+  .grafico i:nth-child(2) { height: 65%; } .grafico i:nth-child(3) { height: 50%; } .grafico i:nth-child(4) { height: 85%; } .grafico i:nth-child(5) { height: 60%; } .grafico i:nth-child(6) { height: 100%; }
+  .selo {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .9rem; padding: 1.5rem; text-align: center;
+    background: radial-gradient(ellipse at center, rgba(6,45,42,.93) 25%, rgba(6,45,42,.35) 75%);
+  }
+  .selo svg { width: 54px; height: 54px; color: var(--dourado-claro); animation: float 5s ease-in-out infinite; }
+  .selo p { margin: 0; font-family: var(--serif); font-size: 1.7rem; line-height: 1.2; max-width: 18ch; }
+  .selo small { color: rgba(222,215,205,.8); }
+
+  form { display: grid; gap: 1.1rem; align-content: center; }
+  h3 { margin: 0 0 .3rem; font-size: 1.8rem; }
+  h3:focus { outline: none; }
+  form label, legend { font-size: .82rem; font-weight: 500; color: rgba(222,215,205,.85); }
+  form > label, .dupla label { display: grid; gap: .35rem; }
+  .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  input:not([type='radio'], [type='checkbox']) {
+    width: 100%; min-width: 0; padding: .8rem .9rem; font: 400 1rem var(--sans); color: var(--areia);
+    background: rgba(222,215,205,.07); border: 1px solid rgba(222,215,205,.35); border-radius: 8px;
+  }
+  input::placeholder { color: rgba(222,215,205,.55); }
+  .tentou input:invalid:not([type='radio'], [type='checkbox']) { border-color: #f0a58c; }
+  fieldset { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; padding: 0; border: 0; }
+  legend { padding: 0 0 .5rem; }
+  fieldset label { position: relative; flex: 1; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: block; padding: .75rem .6rem; border: 1px solid rgba(222,215,205,.35); border-radius: 8px; text-align: center; white-space: nowrap; transition: background .3s, color .3s; }
+  fieldset input:checked + span { background: var(--dourado-claro); border-color: var(--dourado-claro); color: var(--verde); font-weight: 600; }
+  fieldset input:focus-visible + span { outline: 2px solid var(--areia); outline-offset: 2px; }
+  form .aceite { display: flex; gap: .7rem; align-items: flex-start; font-weight: 400; }
+  .aceite input { width: 18px; height: 18px; margin: .2rem 0 0; flex: none; accent-color: var(--dourado-claro); }
+  .aceite a { color: var(--dourado-claro); }
+  .aviso { margin: 0; color: #f6b9a5; font-weight: 500; font-size: .92rem; }
+  .btn[hidden], [data-cnpj][hidden] { display: none; }
+  .btn:disabled { opacity: .6; cursor: progress; }
+
+  .fim { display: grid; place-content: center; justify-items: center; text-align: center; }
+  .fim > :global(svg) { width: 70px; height: 70px; color: var(--dourado-claro); margin-bottom: 1rem; }
+  .fim p { max-width: 36ch; }
+
+  @media (max-width: 900px) { .oferta-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .dupla { grid-template-columns: 1fr; } .btn { padding-inline: 1.1rem; letter-spacing: .08em; } }
+</style>
+
+<script>
+  import { registrar, configurado } from '../scripts/supabase-publico';
+
+  const secao = document.querySelector<HTMLElement>('[data-oferta]');
+  if (secao) {
+    const cartao = secao.querySelector<HTMLElement>('.cartao')!;
+    const form = secao.querySelector('form')!;
+    const aviso = form.querySelector<HTMLElement>('.aviso')!;
+    const zap = form.querySelector<HTMLAnchorElement>('[data-zap]')!;
+    const enviar = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+    const campoCnpj = form.querySelector<HTMLElement>('[data-cnpj]')!;
+    const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+
+    // Identificador aleatório desta visita: liga o clique ao envio, sem identificar a pessoa.
+    let visita: string | null = null;
+    try {
+      visita = sessionStorage.getItem('oferta-visita');
+      if (!visita && crypto.randomUUID) {
+        visita = crypto.randomUUID();
+        sessionStorage.setItem('oferta-visita', visita);
+        sessionStorage.removeItem('oferta-clique');
+      }
+    } catch {}
+
+    secao.querySelector('[data-abrir]')!.addEventListener('click', () => {
+      cartao.dataset.estado = 'aberto';
+      form.querySelector('h3')!.focus({ preventScroll: true });
+      if (cartao.getBoundingClientRect().top < 90) cartao.scrollIntoView({ block: 'start' });
+      let jaContou = false;
+      try { jaContou = !!sessionStorage.getItem('oferta-clique'); sessionStorage.setItem('oferta-clique', '1'); } catch {}
+      if (!jaContou && configurado) registrar('oferta_cliques', { visita }).catch(() => {});
+    });
+
+    campo('whatsapp').addEventListener('input', (e) => {
+      const i = e.target as HTMLInputElement;
+      if (i.selectionStart !== i.value.length || i.value.trim().startsWith('+')) return;
+      const d = i.value.replace(/\D/g, '');
+      if (d.length > 11) return;
+      const meio = d.length > 10 ? 7 : 6;
+      i.value = d.length < 3 ? d : `(${d.slice(0, 2)}) ${d.slice(2, meio)}${d.length > 6 ? '-' + d.slice(meio) : ''}`;
+    });
+    form.addEventListener('change', () => { campoCnpj.hidden = new FormData(form).get('empresa') === 'sem'; });
+
+    const falha = (msg: string, foco?: HTMLElement) => { aviso.textContent = msg; aviso.hidden = false; foco?.focus(); };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      aviso.hidden = zap.hidden = true;
+      form.classList.add('tentou');
+      const f = new FormData(form);
+      const texto = (n: string) => String(f.get(n) ?? '').trim();
+      const whatsapp = texto('whatsapp').replace(/\D/g, '');
+      const cnpj = campoCnpj.hidden ? '' : texto('cnpj').toUpperCase().replace(/[^0-9A-Z]/g, '');
+
+      if (texto('nome').length < 2) return falha('Informe o seu nome.', campo('nome'));
+      if (!/^\d{10,13}$/.test(whatsapp)) return falha('Informe o WhatsApp com DDD.', campo('whatsapp'));
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(texto('email'))) return falha('Confira o e-mail informado.', campo('email'));
+      if (!f.get('empresa')) return falha('Escolha o tipo da sua empresa.', form.querySelector<HTMLInputElement>('[name=empresa]')!);
+      if (cnpj && !/^[0-9A-Z]{12}\d{2}$/.test(cnpj)) return falha('O CNPJ parece incompleto. Corrija ou deixe em branco.', campo('cnpj'));
+      if (!f.get('consentimento')) return falha('Marque a concordância com o uso dos dados para continuar.', campo('consentimento'));
+
+      const concluir = () => {
+        secao.querySelector('[data-obrigado]')!.textContent = `Pedido recebido, ${texto('nome').split(/\s+/)[0]}!`;
+        cartao.dataset.estado = 'enviado';
+        cartao.querySelector<HTMLElement>('.fim h3')!.focus({ preventScroll: true });
+        cartao.scrollIntoView({ block: 'center' });
+        form.reset();
+      };
+      if (texto('site')) return concluir(); // robô
+
+      enviar.disabled = true;
+      try {
+        await registrar('leads', { nome: texto('nome'), whatsapp, email: texto('email'), empresa: f.get('empresa'), cnpj: cnpj || null, visita, consentimento: true });
+        concluir();
+      } catch {
+        // O contato não se perde: a pessoa pode mandar os mesmos dados pelo WhatsApp.
+        const tipo = { mei: 'MEI', cnpj: 'CNPJ', sem: 'ainda não abri' }[String(f.get('empresa'))];
+        const msg = `Olá! Quero meu diagnóstico gratuito.\nNome: ${texto('nome')}\nE-mail: ${texto('email')}\nEmpresa: ${tipo}${cnpj ? `\nCNPJ: ${cnpj}` : ''}`;
+        zap.href = `https://wa.me/${secao.dataset.whatsapp}?text=${encodeURIComponent(msg)}`;
+        zap.hidden = false;
+        falha('Não conseguimos registrar o pedido agora. Envie pelo WhatsApp, já deixamos a mensagem pronta:', zap);
+      } finally {
+        enviar.disabled = false;
+      }
+    });
+  }
+</script>

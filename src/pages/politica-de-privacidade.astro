@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import BlogHero from '../components/BlogHero.astro';
+import { SITE } from '../data/site';
+---
+<Base title="Política de privacidade">
+  <BlogHero eyebrow="LGPD" title="Política de privacidade" />
+  <section class="section">
+    <div class="container texto">
+      <!-- TODO: revisar com o cliente (razão social, CNPJ, endereço e encarregado de dados) -->
+      <p>A {SITE.nome} respeita a sua privacidade e trata seus dados pessoais de acordo com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p>
+      <h2>Quais dados coletamos</h2>
+      <p>Ao preencher o formulário de contato, coletamos nome, telefone/WhatsApp, e-mail, perfil da empresa e a mensagem enviada. No pedido de diagnóstico gratuito, coletamos também o tipo de empresa e, se você informar, o CNPJ. Registramos ainda, sem identificar você, quando a oferta é aberta. Também podemos coletar dados de navegação de forma anônima para melhorar o site.</p>
+      <h2>Para que usamos</h2>
+      <p>Os dados são usados exclusivamente para responder ao seu contato, enviar propostas solicitadas e prestar nossos serviços. Não vendemos nem compartilhamos seus dados com terceiros para fins comerciais.</p>
+      <h2>Seus direitos</h2>
+      <p>Você pode, a qualquer momento, solicitar acesso, correção ou exclusão dos seus dados pelo e-mail <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+      <h2>Armazenamento e segurança</h2>
+      <p>Os pedidos de diagnóstico ficam em um banco de dados na nuvem (Supabase), com acesso restrito à nossa equipe. Mantemos os dados apenas pelo tempo necessário para as finalidades descritas, adotando medidas de segurança adequadas para protegê-los.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .texto { max-width: 760px; }
+  h2 { color: var(--verde); font-size: 1.8rem; margin-top: 1.6em; }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "fisconti-site",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cms": "decap-server"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@supabase/supabase-js": "^2.121.0",
+    "astro": "^7.5.2",
+    "marked": "^18.4.4"
+  },
+  "devDependencies": {
+    "decap-server": "^3.12.1"
+  }
+}

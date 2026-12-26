@@ -1,0 +1,542 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Icon from '../components/Icon.astro';
+import PostCard from '../components/PostCard.astro';
+import { MAPA, SITE, linkWhatsApp } from '../data/site';
+import { getPosts } from '../utils/blog';
+import Depoimentos from '../components/Depoimentos.astro';
+import Oferta from '../components/Oferta.astro';
+
+const ultimosPosts = (await getPosts()).slice(0, 3);
+
+const servicos = [
+  { icon: 'fiscal', titulo: 'Assessoria fiscal', texto: 'Apuração de impostos, obrigações acessórias e rotina fiscal em dia, sem surpresas com o Fisco.' },
+  { icon: 'contabil', titulo: 'Assessoria contábil', texto: 'Escrituração, balanços e relatórios que mostram, com clareza, a real situação do seu negócio.' },
+  { icon: 'pessoas', titulo: 'Departamento pessoal', texto: 'Folha de pagamento, admissões, férias, rescisões e eSocial feitos com cuidado e precisão.' },
+  { icon: 'escudo', titulo: 'Compliance fiscal', texto: 'Revisão de processos e conformidade tributária para sua empresa crescer com segurança.' },
+  { icon: 'grafico', titulo: 'Planejamento tributário', texto: 'Escolha do regime ideal e estratégias legais para pagar menos impostos.' },
+  { icon: 'predio', titulo: 'Legalização empresarial', texto: 'Abertura, alteração, transformação de MEI em ME e baixa de empresas, do início ao fim.' },
+  { icon: 'balanca', titulo: 'Consultoria tributária', texto: 'Orientação especializada para decisões que envolvem tributos, contratos e investimentos.' },
+  { icon: 'educacao', titulo: 'Educação para empreendedores', texto: 'Conteúdos, mentorias e capacitações para você entender e dominar os números da sua empresa.', destaque: true },
+];
+
+const publicos = [
+  { icon: 'foguete', titulo: 'MEI que quer crescer', texto: 'Ultrapassou o limite ou quer contratar? Fazemos a transição de MEI para ME com segurança.', msg: 'Olá! Sou MEI e quero transformar minha empresa em ME.' },
+  { icon: 'maleta', titulo: 'Pequenas e médias empresas', texto: 'Contabilidade completa e estratégica para quem quer organizar e expandir o negócio.', msg: 'Olá! Tenho uma empresa e gostaria de conhecer os serviços da Fisconti.' },
+  { icon: 'saude', titulo: 'Profissionais da saúde', texto: 'Médicos, dentistas e psicólogos: pessoa física ou jurídica? Mostramos o caminho mais vantajoso.', msg: 'Olá! Sou profissional da saúde e gostaria de uma orientação contábil.' },
+  { icon: 'balanca', titulo: 'Advogados e autônomos', texto: 'Profissionais intelectuais com tributação adequada e rotina contábil sem complicação.', msg: 'Olá! Sou profissional autônomo e gostaria de uma orientação contábil.' },
+  { icon: 'rural', titulo: 'Produtores rurais', texto: 'Gestão fiscal e contábil do campo, com atenção às particularidades da atividade rural.', msg: 'Olá! Sou produtor rural e gostaria de falar com a Fisconti.' },
+];
+
+const passos = [
+  { titulo: 'Primeiro contato', texto: 'Você fala com a gente pelo WhatsApp, pelo formulário ou pessoalmente.' },
+  { titulo: 'Diagnóstico', texto: 'Entendemos sua realidade, seus números e o que sua empresa precisa.' },
+  { titulo: 'Proposta sob medida', texto: 'Apresentamos a solução ideal, com transparência total sobre escopo e valores.' },
+  { titulo: 'Parceria contínua', texto: 'Acompanhamento próximo, relatórios claros e alguém sempre disponível para você.' },
+];
+
+const pilares = [
+  { icon: 'escudo', titulo: 'Segurança fiscal', texto: 'Obrigações em dia e decisões amparadas pela legislação.' },
+  { icon: 'coracao', titulo: 'Atendimento humanizado', texto: 'Você é atendido por alguém que se importa com a sua empresa.' },
+  { icon: 'online', titulo: 'Online e presencial', texto: 'Atendemos empresas de todo o Brasil, com a proximidade de sempre.' },
+  { icon: 'balanca', titulo: 'Ética e transparência', texto: 'Clareza em cada número, em cada orientação, em cada valor.' },
+];
+
+const faq = [
+  { p: 'A Fisconti atende empresas de outras cidades?', r: 'Sim. Nosso atendimento é online para todo o Brasil, e também oferecemos atendimento presencial em Sátiro Dias – BA.' },
+  { p: 'Sou MEI. Quando preciso virar ME?', r: 'Quando o faturamento ultrapassa o limite anual do MEI, quando você precisa contratar mais de um funcionário ou exercer uma atividade não permitida ao MEI. Fazemos toda a transição para você.' },
+  { p: 'Médico, dentista ou psicólogo: vale a pena abrir empresa?', r: 'Na maioria dos casos, atuar como pessoa jurídica reduz significativamente a carga tributária. Fazemos a simulação para o seu caso, sem compromisso.' },
+  { p: 'Como funciona a troca de contador?', r: 'É simples e sem burocracia para você. Cuidamos do contato com o escritório anterior e da transferência de toda a documentação.' },
+  { p: 'Quanto custa a contabilidade?', r: 'O valor depende do porte, do regime tributário e dos serviços necessários. Após o diagnóstico, enviamos uma proposta clara e personalizada.' },
+];
+---
+<Base>
+  <!-- HERO -->
+  <section class="hero on-dark" data-hero>
+    <div class="hero-pattern" aria-hidden="true"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-mark-wrap" aria-hidden="true">
+      <Logo variant="icone" class="hero-mark" title="" />
+    </div>
+    <div class="container hero-inner">
+      <span class="eyebrow">Fisconti Soluções Contábeis</span>
+      <h1 aria-label="Contabilidade descomplicada. Soluções de verdade para a sua empresa.">
+        <span class="l" aria-hidden="true"><span>Contabilidade</span></span>
+        <span class="l" aria-hidden="true"><span>descomplicada.</span></span>
+        <span class="l" aria-hidden="true"><span><em>Soluções de verdade</em></span></span>
+        <span class="l" aria-hidden="true"><span>para a sua empresa.</span></span>
+      </h1>
+      <p class="lead">
+        Inteligência fiscal e contabilidade estratégica com um atendimento humano, próximo e transparente,
+        para você tomar decisões seguras e crescer com tranquilidade.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-gold" href={linkWhatsApp('Olá! Gostaria de solicitar um orçamento com a Fisconti.')} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> Solicitar orçamento
+        </a>
+        <a class="btn btn-ghost" href="#servicos">Conheça os serviços</a>
+      </div>
+    </div>
+    <a href="#pilares" class="scroll-hint" aria-label="Rolar para baixo"><span></span></a>
+  </section>
+
+  <!-- FAIXA EM MOVIMENTO -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <ul>
+          {[...servicos.map((s) => s.titulo), 'Atendimento humanizado', 'Segurança fiscal'].map((t) => (
+            <li><span>{t}</span><Logo variant="icone" class="marquee-ico" title="" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <!-- PILARES -->
+  <section id="pilares" class="pilares on-sand">
+    <div class="container pilares-grid">
+      {pilares.map((p) => (
+        <div class="pilar reveal">
+          <Icon name={p.icon} />
+          <div>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="sobre" class="section sobre">
+    <div class="container sobre-grid">
+      <div class="sobre-media reveal reveal-left">
+        <img
+          class="foto"
+          src="/roni.jpeg"
+          alt="Ronielder Pires, fundador da Fisconti, no escritório, estendendo uma pasta com a marca da empresa"
+          width="1086"
+          height="1448"
+          loading="lazy"
+          data-parallax="0.06"
+        />
+      </div>
+      <div class="reveal reveal-right">
+        <span class="eyebrow">Sobre a Fisconti</span>
+        <h2>Mais que uma contabilidade, um <em>ecossistema de soluções</em>.</h2>
+        <p>
+          A Fisconti é a evolução da <strong>RP Assessoria Empresarial</strong>, que nasceu com um propósito claro:
+          atuar com ética, honestidade e transparência, simplificando a contabilidade para pequenos e médios empreendedores.
+        </p>
+        <p>
+          Com a experiência adquirida, chegou a hora de evoluir. A Fisconti nasce da união entre{' '}
+          <strong>inteligência fiscal e contabilidade estratégica</strong>, indo além da entrega de guias e obrigações:
+          geramos informação, clareza e direcionamento para decisões mais seguras e para o crescimento sustentável do seu negócio.
+        </p>
+        <blockquote>
+          “Nossa missão segue sendo levar a contabilidade de forma descomplicada até o empresário. E agora, mais do que nunca, nosso papel é entregar a solução.”
+          <cite>Ronielder Pires, fundador</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVIÇOS -->
+  <section id="servicos" class="section on-dark servicos">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Serviços</span>
+        <h2>Tudo o que sua empresa precisa, <em>em um só lugar</em>.</h2>
+        <p class="lead">Soluções integradas para que você se preocupe com o que importa: fazer o seu negócio crescer.</p>
+      </div>
+      <div class="servicos-grid">
+        {servicos.map((s, i) => (
+          <article class:list={['servico', 'reveal', { destaque: s.destaque }]}>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <Icon name={s.icon} />
+            <h3>{s.titulo}</h3>
+            <p>{s.texto}</p>
+            {s.destaque && <a href="/blog" class="servico-link">Acessar conteúdos <Icon name="seta" /></a>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PARA QUEM -->
+  <section id="para-quem" class="section para-quem">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Para quem</span>
+        <h2>Contabilidade especializada <em>para cada realidade</em>.</h2>
+      </div>
+      <div class="publicos">
+        {publicos.map((p) => (
+          <a class="publico reveal" href={linkWhatsApp(p.msg)} target="_blank" rel="noopener">
+            <Icon name={p.icon} />
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+            <span class="publico-cta">Falar com especialista <Icon name="seta" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section class="section on-sand como">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Como funciona</span>
+        <h2>Simples, próximo e <em>sem burocracia</em>.</h2>
+      </div>
+      <ol class="passos">
+        {passos.map((p, i) => (
+          <li class="reveal">
+            <span class="passo-num">{i + 1}</span>
+            <h3>{p.titulo}</h3>
+            <p>{p.texto}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- DEPOIMENTOS -->
+  <Depoimentos />
+
+  <!-- OFERTA -->
+  <Oferta />
+
+  <!-- BLOG -->
+  {ultimosPosts.length > 0 && (
+    <section class="section on-sand blog-home">
+      <div class="container">
+        <div class="section-head split reveal">
+          <div>
+            <span class="eyebrow">Educação para empreendedores</span>
+            <h2>Conteúdo que <em>gera valor</em> para quem empreende.</h2>
+          </div>
+          <a href="/blog" class="btn btn-outline">Ver todos os artigos</a>
+        </div>
+        <div class="posts-grid">
+          {ultimosPosts.map((post) => <div class="reveal"><PostCard post={post} /></div>)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FAQ -->
+  <section class="section faq">
+    <div class="container faq-grid">
+      <div class="reveal">
+        <span class="eyebrow">Dúvidas frequentes</span>
+        <h2>Perguntas <em>frequentes</em>.</h2>
+        <p class="lead">Não encontrou o que procurava? Fale com a gente, teremos prazer em ajudar.</p>
+        <a class="btn btn-green" href={linkWhatsApp('Olá! Tenho uma dúvida sobre contabilidade.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Tirar dúvida</a>
+      </div>
+      <div class="faq-list reveal reveal-right">
+        {faq.map((f) => (
+          <details>
+            <summary>{f.p}</summary>
+            <p>{f.r}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+  <section id="contato" class="section on-dark contato">
+    <div class="container contato-grid">
+      <div class="reveal">
+        <span class="eyebrow">Contato</span>
+        <h2>Vamos <em>descomplicar</em> juntos?</h2>
+        <p class="lead">Conte um pouco sobre sua empresa. Retornamos o mais breve possível.</p>
+        <ul class="contato-lista">
+          <li><Icon name="whatsapp" /><a href={linkWhatsApp()} target="_blank" rel="noopener">{SITE.whatsappExibicao}</a></li>
+          <li><Icon name="email" /><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><Icon name="mapa" /><span>{SITE.endereco} · Atendimento online para todo o Brasil</span></li>
+        </ul>
+      </div>
+      <form class="form reveal reveal-right" name="contato" method="POST" action="/obrigado" data-netlify="true" netlify-honeypot="empresa-site">
+        <input type="hidden" name="form-name" value="contato" />
+        <p class="sr-only"><label>Não preencha: <input name="empresa-site" /></label></p>
+        <div class="row">
+          <label>Nome<input name="nome" required autocomplete="name" /></label>
+          <label>WhatsApp<input name="telefone" type="tel" required autocomplete="tel" placeholder="(00) 00000-0000" /></label>
+        </div>
+        <label>E-mail<input name="email" type="email" autocomplete="email" /></label>
+        <label>Sua empresa é
+          <select name="perfil">
+            <option>MEI</option>
+            <option>Pequena ou média empresa</option>
+            <option>Profissional da saúde</option>
+            <option>Advogado / autônomo</option>
+            <option>Produtor rural</option>
+            <option>Ainda vou abrir</option>
+          </select>
+        </label>
+        <label>Mensagem<textarea name="mensagem" rows="4" required></textarea></label>
+        <label class="check"><input type="checkbox" name="consentimento" required /> <span>Concordo com o uso dos meus dados para retorno do contato, conforme a <a href="/politica-de-privacidade">Política de Privacidade</a>.</span></label>
+        <button class="btn btn-gold" type="submit">Enviar mensagem</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- LOCALIZAÇÃO -->
+  <section id="localizacao" class="section on-sand localizacao">
+    <div class="container local-grid">
+      <div class="reveal">
+        <span class="eyebrow">Onde estamos</span>
+        <h2>Venha nos fazer <em>uma visita</em>.</h2>
+        <p>Atendimento presencial em Sátiro Dias e online para todo o Brasil.</p>
+        <p class="local-endereco"><Icon name="mapa" /><span>{SITE.endereco}</span></p>
+        <div class="local-ctas">
+          <a class="btn btn-green" href={MAPA.rota} target="_blank" rel="noopener"><Icon name="mapa" /> Como chegar</a>
+          <a class="btn btn-outline" href={linkWhatsApp('Olá! Gostaria de agendar uma visita ao escritório da Fisconti.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Agendar visita</a>
+        </div>
+      </div>
+      <div class="local-mapa reveal reveal-right">
+        <iframe
+          title="Mapa com a localização da Fisconti em Sátiro Dias – BA"
+          src={MAPA.embed}
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  em { font-style: italic; color: var(--dourado); }
+  .on-dark em { color: var(--dourado-claro); }
+
+  /* HERO */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; overflow: hidden; padding: 9rem 0 6rem; }
+  .hero-pattern {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 75% 40%, rgba(191,151,92,.16), transparent 55%),
+      radial-gradient(ellipse at 10% 100%, rgba(0,0,0,.45), transparent 60%);
+  }
+  .hero-glow {
+    position: absolute; width: 60vw; height: 60vw; left: 45%; top: -10%; border-radius: 50%;
+    background: radial-gradient(circle, rgba(191,151,92,.18), transparent 62%);
+    transform: translate(calc(var(--mx, 0) * 60px), calc(var(--my, 0) * 60px));
+    transition: transform .6s var(--ease);
+    animation: drift 14s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { translate: 0 0; } to { translate: -6vw 8vh; } }
+  .hero-mark-wrap {
+    position: absolute; right: -6vw; top: 50%; width: min(62vw, 760px);
+    transform: translate(calc(var(--mx, 0) * -40px), calc(-50% + var(--my, 0) * -30px));
+    transition: transform .8s var(--ease);
+  }
+  .hero :global(.hero-mark) {
+    width: 100%; height: auto; opacity: .1; --logo-icon: var(--dourado-claro);
+    animation: mark-in 2.4s var(--ease-io) .3s both, float 9s ease-in-out 2.7s infinite;
+  }
+  @keyframes mark-in {
+    from { clip-path: inset(0 100% 0 0); opacity: 0; transform: scale(1.08) rotate(-2deg); }
+    to { clip-path: inset(0 0 0 0); opacity: .1; transform: none; }
+  }
+  .hero-inner { position: relative; }
+  .hero h1 { max-width: 16ch; color: var(--areia); }
+  .hero h1 .l { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+  .hero h1 .l > span { display: inline-block; animation: line-up 1.2s var(--ease) both; }
+  .hero h1 .l:nth-child(1) > span { animation-delay: .25s; }
+  .hero h1 .l:nth-child(2) > span { animation-delay: .38s; }
+  .hero h1 .l:nth-child(3) > span { animation-delay: .51s; }
+  .hero h1 .l:nth-child(4) > span { animation-delay: .64s; }
+  .hero .eyebrow { animation: fade-up 1s var(--ease) .1s both; }
+  .hero .eyebrow::before { animation: grow 1.2s var(--ease) .5s both; transform-origin: left; }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: none; } }
+  .hero .lead { margin: 1.6rem 0 2.6rem; font-size: 1.12rem; animation: fade-up 1.1s var(--ease) .95s both; }
+  .hero-ctas { animation: fade-up 1.1s var(--ease) 1.15s both; }
+  .scroll-hint { animation: fade-up 1s var(--ease) 1.6s both; }
+  :global(.header) { animation: header-in 1s var(--ease) both; }
+  @keyframes header-in { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+
+  /* FAIXA */
+  .marquee { background: var(--verde-2); color: var(--areia); overflow: hidden; border-block: 1px solid rgba(222,215,205,.08); }
+  .marquee-track { display: flex; width: max-content; animation: marquee 48s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  .marquee ul { display: flex; list-style: none; margin: 0; padding: 0; }
+  .marquee li { display: flex; align-items: center; gap: 2.4rem; padding: 1.35rem 0 1.35rem 2.4rem; white-space: nowrap; font-family: var(--serif); font-size: 1.55rem; font-style: italic; }
+  .marquee :global(.marquee-ico) { width: 26px; height: auto; --logo-icon: var(--dourado-claro); }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .scroll-hint { position: absolute; left: 50%; bottom: 2rem; width: 24px; height: 40px; border: 1px solid rgba(222,215,205,.4); border-radius: 14px; }
+  .scroll-hint span { position: absolute; left: 50%; top: 8px; width: 2px; height: 8px; margin-left: -1px; background: var(--dourado-claro); animation: scroll 1.8s infinite; }
+  @keyframes scroll { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+
+  /* PILARES */
+  .pilares { padding: 3.2rem 0; }
+  .pilares-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .pilar { display: flex; gap: 1rem; align-items: flex-start; }
+  .pilar :global(svg) { width: 36px; height: 36px; color: var(--verde); flex: none; }
+  .pilar h3 { font-family: var(--sans); font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; margin-bottom: .35rem; }
+  .pilar p { font-size: .88rem; margin: 0; color: #3d4a47; }
+
+  .section-head { max-width: 760px; margin-bottom: 3.5rem; }
+  .section-head.split { max-width: none; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; flex-wrap: wrap; }
+  .section-head h2 { margin-bottom: .5em; }
+  h2 { color: var(--verde); }
+  .on-dark h2 { color: var(--areia); }
+
+  /* SOBRE */
+  .sobre-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
+  .sobre-media { position: relative; }
+  .foto { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: center bottom; border-radius: var(--raio); }
+  blockquote { margin: 2rem 0 0; padding: 1.5rem 0 0 1.6rem; border-left: 1px solid var(--dourado); font-family: var(--serif); font-size: 1.45rem; font-style: italic; color: var(--verde); line-height: 1.4; }
+  blockquote cite { display: block; margin-top: .8rem; font-family: var(--sans); font-size: .72rem; font-style: normal; letter-spacing: .2em; text-transform: uppercase; color: var(--dourado); }
+
+  /* SERVIÇOS */
+  .servicos-grid { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgba(222,215,205,.14); border-left: 1px solid rgba(222,215,205,.14); }
+  .servico { position: relative; padding: 2.4rem 2rem; border-right: 1px solid rgba(222,215,205,.14); border-bottom: 1px solid rgba(222,215,205,.14); transition: background .35s; }
+  .servico:hover { background: rgba(222,215,205,.04); }
+  .servico .num { position: absolute; top: 1.6rem; right: 1.6rem; font-size: .7rem; letter-spacing: .2em; color: rgba(222,215,205,.35); }
+  .servico :global(svg) { width: 38px; height: 38px; color: var(--dourado-claro); margin-bottom: 1.6rem; }
+  .servico h3 { color: var(--areia); }
+  .servico p { font-size: .9rem; color: rgba(222,215,205,.72); margin: 0; }
+  .servico.destaque { background: var(--dourado-claro); }
+  .servico.destaque :global(svg), .servico.destaque h3, .servico.destaque p, .servico.destaque .num { color: var(--verde); }
+  .servico-link { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.2rem; font-size: .72rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--verde); text-decoration: none; }
+  .servico-link :global(svg) { width: 16px; height: 16px; margin: 0; }
+
+  /* PARA QUEM */
+  .publicos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.25rem; }
+  .publico { display: flex; flex-direction: column; padding: 2rem 1.6rem; border: 1px solid rgba(6,45,42,.12); border-radius: var(--raio); text-decoration: none; color: var(--texto); transition: border-color .3s, transform .3s, box-shadow .3s; }
+  .publico:hover { border-color: var(--dourado); transform: translateY(-4px); box-shadow: var(--sombra); }
+  .publico :global(svg) { width: 34px; height: 34px; color: var(--dourado); margin-bottom: 1.2rem; }
+  .publico h3 { color: var(--verde); font-size: 1.4rem; }
+  .publico p { font-size: .88rem; color: var(--texto-suave); flex: 1; }
+  .publico-cta { display: inline-flex; align-items: center; gap: .4rem; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--verde); }
+  .publico-cta :global(svg) { width: 15px; height: 15px; margin: 0; color: inherit; }
+
+  /* COMO FUNCIONA */
+  .passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; counter-reset: p; }
+  .passos li { position: relative; padding-top: 2rem; border-top: 1px solid rgba(6,45,42,.25); }
+  .passo-num { position: absolute; top: -1.15rem; left: 0; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; background: var(--verde); color: var(--areia); font-family: var(--serif); font-size: 1.15rem; border-radius: 50%; }
+  .passos h3 { color: var(--verde); }
+  .passos p { font-size: .92rem; color: #3d4a47; margin: 0; }
+
+  /* BLOG HOME */
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+
+  /* FAQ */
+  .faq-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .faq .lead { margin-bottom: 2rem; }
+  details { border-bottom: 1px solid rgba(6,45,42,.15); }
+  summary { list-style: none; cursor: pointer; padding: 1.4rem 2.5rem 1.4rem 0; position: relative; font-weight: 500; color: var(--verde); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; position: absolute; right: .3rem; top: 50%; transform: translateY(-50%); font-family: var(--serif); font-size: 1.8rem; color: var(--dourado); transition: transform .3s; }
+  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  details p { color: var(--texto-suave); padding-right: 2rem; }
+
+  /* CONTATO */
+  .contato-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); }
+  .contato-lista { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; gap: 1.1rem; }
+  .contato-lista li { display: flex; gap: .9rem; align-items: center; }
+  .contato-lista :global(svg) { width: 22px; height: 22px; color: var(--dourado-claro); flex: none; }
+  .contato-lista a { text-decoration: none; }
+  .contato-lista a:hover { color: var(--dourado-claro); }
+  .form { display: grid; gap: 1.1rem; background: rgba(222,215,205,.05); border: 1px solid rgba(222,215,205,.14); padding: clamp(1.6rem, 4vw, 2.6rem); border-radius: var(--raio); }
+  .form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+  .form label { display: grid; gap: .45rem; font-size: .7rem; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: rgba(222,215,205,.75); }
+  .form input, .form select, .form textarea {
+    font: inherit; font-size: .95rem; letter-spacing: normal; text-transform: none; color: var(--areia);
+    background: transparent; border: 0; border-bottom: 1px solid rgba(222,215,205,.3); padding: .6rem 0; border-radius: 0;
+  }
+  .form select option { color: var(--verde); }
+  .form input:focus, .form select:focus, .form textarea:focus { outline: none; border-color: var(--dourado-claro); }
+  .form textarea { resize: vertical; }
+  .form .check { display: flex; gap: .7rem; align-items: flex-start; text-transform: none; letter-spacing: normal; font-size: .82rem; }
+  .form .check input { width: auto; margin-top: .25rem; accent-color: var(--dourado-claro); }
+  .form .check a { color: var(--dourado-claro); }
+  .form button { justify-self: start; margin-top: .5rem; }
+
+  .localizacao { overflow: hidden; }
+  .localizacao em { color: inherit; }
+  .local-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .local-endereco { display: flex; align-items: center; gap: .9rem; margin: 1.6rem 0 2.2rem; font-weight: 500; }
+  .local-endereco :global(svg) { width: 24px; height: 24px; flex: none; }
+  .local-ctas { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .local-mapa { border-radius: var(--raio); overflow: hidden; box-shadow: var(--sombra); background: var(--areia-2); }
+  .local-mapa iframe { display: block; width: 100%; height: clamp(320px, 42vw, 460px); border: 0; }
+
+
+  /* ---------- Microinterações ---------- */
+  .pilar :global(svg) { transition: transform .5s var(--ease); }
+  .pilar:hover :global(svg) { transform: translateY(-4px) rotate(-6deg); }
+
+  .foto { transform: translateY(var(--py, 0)); will-change: transform; }
+
+  .servico::after {
+    content: ''; position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%;
+    background: var(--dourado-claro); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease);
+  }
+  .servico:hover::after { transform: scaleX(1); }
+  .servico :global(svg) { transition: transform .5s var(--ease), color .3s; }
+  .servico:hover :global(svg) { transform: translateY(-6px) scale(1.08); }
+  .servico .num { transition: color .4s, transform .5s var(--ease); }
+  .servico:hover .num { color: var(--dourado-claro); transform: translateX(-4px); }
+  .servico.destaque::after { background: var(--verde); }
+  .servico.destaque { background-image: linear-gradient(120deg, transparent 40%, rgba(255,255,255,.22) 50%, transparent 60%); background-size: 250% 100%; animation: sheen 5s ease-in-out infinite; }
+  @keyframes sheen { 0%, 60% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+  .servico-link :global(svg) { transition: transform .3s; }
+  .servico-link:hover :global(svg) { transform: translateX(4px); }
+
+  .publico { position: relative; overflow: hidden; }
+  .publico::before {
+    content: ''; position: absolute; inset: auto 0 0; height: 0; background: var(--verde);
+    transition: height .55s var(--ease); z-index: 0;
+  }
+  .publico > * { position: relative; z-index: 1; transition: color .4s; }
+  .publico:hover::before { height: 100%; }
+  .publico:hover h3, .publico:hover .publico-cta { color: var(--areia); }
+  .publico:hover p { color: rgba(222,215,205,.78); }
+  .publico:hover :global(svg) { color: var(--dourado-claro); }
+  .publico :global(.ico) { transition: transform .5s var(--ease), color .4s; }
+  .publico:hover > :global(.ico) { transform: scale(1.12) rotate(-4deg); }
+  .publico-cta :global(svg) { transition: transform .3s; }
+  .publico:hover .publico-cta :global(svg) { transform: translateX(5px); }
+
+  .passos li { border-top-color: transparent; }
+  .passos li::before {
+    content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: rgba(6,45,42,.3);
+    transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--ease-io) calc(var(--d, 0s) + .2s);
+  }
+  .passos li.is-visible::before { transform: none; }
+  .passo-num { transform: scale(0); transition: transform .7s cubic-bezier(.34,1.56,.64,1) calc(var(--d, 0s) + .1s), background .3s; z-index: 1; }
+  .passos li.is-visible .passo-num { transform: scale(1); }
+  .passos li:hover .passo-num { background: var(--dourado); }
+
+  details[open] p { animation: fade-up .5s var(--ease); }
+  summary { transition: color .3s, padding-left .4s var(--ease); }
+  summary:hover { color: var(--dourado); padding-left: .4rem; }
+
+  .contato-lista li { transition: transform .4s var(--ease); }
+  .contato-lista li:hover { transform: translateX(6px); }
+  .form input, .form select, .form textarea { transition: border-color .4s, background .4s; }
+  .form input:focus, .form textarea:focus { background: rgba(222,215,205,.04); }
+
+  @media (max-width: 1020px) {
+    .pilares-grid { grid-template-columns: repeat(2, 1fr); }
+    .servicos-grid { grid-template-columns: repeat(2, 1fr); }
+    .passos { grid-template-columns: repeat(2, 1fr); row-gap: 3rem; }
+    .posts-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .sobre-grid, .faq-grid, .contato-grid, .local-grid { grid-template-columns: 1fr; }
+    .servicos-grid, .passos, .posts-grid, .pilares-grid { grid-template-columns: 1fr; }
+    .form .row { grid-template-columns: 1fr; }
+    .hero-mark-wrap { width: 120vw; right: -40vw; opacity: .7; }
+    .marquee li { font-size: 1.25rem; padding-block: 1rem; }
+  }
+</style>
