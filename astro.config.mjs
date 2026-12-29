@@ -20,5 +20,7 @@ const artigosAoVivo = {
 // Trocar pelo domínio definitivo quando for registrado
 export default defineConfig({
   site: 'https://www.fisconti.com.br',
+  // Nenhum script embutido na página: a política de segurança (CSP, em vercel.json) só aceita arquivos do próprio site.
+  vite: { build: { assetsInlineLimit: 0 } },
   integrations: [artigosAoVivo, sitemap({ filter: (pagina) => !pagina.includes('/painel') })],
 });

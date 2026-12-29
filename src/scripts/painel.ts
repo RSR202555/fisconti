@@ -41,8 +41,8 @@ function avisar(msg: string, falhou = false) {
 }
 const erro = (acao: string, e: { message: string }) => avisar(`Não foi possível ${acao}: ${e.message}`, true);
 
-function erroLogin(msg: string) {
-  const p = $('#login .erro');
+function erroLogin(msg: string, form = '#login') {
+  const p = $(form + ' .erro');
   p.textContent = msg;
   p.hidden = false;
 }
@@ -63,7 +63,38 @@ function iniciar(db: SupabaseClient) {
   let capa: string | null = null;
 
   // ---------- Acesso ----------
+  // Com a verificação em duas etapas ativa, a senha sozinha não abre o painel (o banco também exige o código).
+  async function pedirCodigo() {
+    const { data, error } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) { erroLogin(`Não foi possível verificar o acesso: ${error.message}`); return true; }
+    if (data.nextLevel !== 'aal2' || data.currentLevel === 'aal2') return false;
+    $('#login').hidden = true;
+    $('#codigo').hidden = false;
+    $<HTMLInputElement>('#codigo input').focus();
+    return true;
+  }
+  $('#codigo').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const botao = $<HTMLButtonElement>('#codigo .btn');
+    const digitado = $<HTMLInputElement>('#codigo input');
+    $('#codigo .erro').hidden = true;
+    botao.disabled = true;
+    const { data } = await db.auth.mfa.listFactors();
+    const fator = data?.totp[0];
+    const { error } = fator ? await db.auth.mfa.challengeAndVerify({ factorId: fator.id, code: digitado.value.trim() }) : { error: { message: 'verificação não encontrada' } };
+    digitado.value = '';
+    if (error) { erroLogin('Código incorreto ou vencido. Digite o que está aparecendo agora no aplicativo.', '#codigo'); digitado.focus(); }
+    else {
+      $('#codigo').hidden = true;
+      $('#login').hidden = false;
+      await abrir();
+    }
+    botao.disabled = false;
+  });
+  $('#outra-conta').addEventListener('click', async () => { await db.auth.signOut({ scope: 'local' }); location.reload(); });
+
   async function abrir() {
+    if (await pedirCodigo()) return;
     const { data, error } = await db.rpc('is_admin');
     if (error || !data) {
       await db.auth.signOut();
@@ -423,7 +454,10 @@ function iniciar(db: SupabaseClient) {
   }
   const ajustes = $<HTMLFormElement>('#form-ajustes');
   const campoUrl = ajustes.elements.namedItem('url') as HTMLInputElement;
-  async function carregarAjustes() { campoUrl.value = (await lerUrl()) ?? ''; }
+  async function carregarAjustes() {
+    carregar2fa();
+    campoUrl.value = (await lerUrl()) ?? '';
+  }
   ajustes.addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await db.from('config').update({ url_publicacao: campoUrl.value.trim() }).eq('id', 1).select('id').single();
@@ -431,6 +465,59 @@ function iniciar(db: SupabaseClient) {
     avisar('Ajustes salvos.');
   });
   $('#publicar').addEventListener('click', () => publicarSite());
+
+  // ---------- Verificação em duas etapas ----------
+  const form2fa = $<HTMLFormElement>('#form-2fa');
+  const acao2fa = $<HTMLButtonElement>('#acao-2fa');
+  const codigo2fa = form2fa.elements.namedItem('codigo') as HTMLInputElement;
+  let fatorAtivo = '';
+  let fatorNovo = '';
+  async function carregar2fa() {
+    const { data, error } = await db.auth.mfa.listFactors();
+    if (error) return erro('ler a verificação em duas etapas', error);
+    fatorAtivo = data.totp[0]?.id ?? '';
+    fatorNovo = '';
+    $('#passos-2fa').hidden = true;
+    codigo2fa.value = '';
+    codigo2fa.required = false;
+    $('#estado-2fa').textContent = fatorAtivo ? 'Ativa. A cada entrada, o painel pede o código do aplicativo.' : 'Desativada. Com ela, quem descobrir a sua senha ainda não consegue entrar.';
+    acao2fa.textContent = fatorAtivo ? 'Desativar' : 'Ativar';
+    acao2fa.disabled = false;
+  }
+  form2fa.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    acao2fa.disabled = true;
+    try {
+      if (fatorAtivo) {
+        if (!confirm('Desativar a verificação em duas etapas? O painel volta a ser protegido só pela senha.')) return;
+        const { error } = await db.auth.mfa.unenroll({ factorId: fatorAtivo });
+        if (error) return erro('desativar a verificação', error);
+        await db.auth.refreshSession();
+        await carregar2fa();
+        return avisar('Verificação em duas etapas desativada.');
+      }
+      if (fatorNovo) {
+        const { error } = await db.auth.mfa.challengeAndVerify({ factorId: fatorNovo, code: codigo2fa.value.trim() });
+        if (error) { codigo2fa.value = ''; return avisar('Código incorreto ou vencido. Digite o que está aparecendo agora no aplicativo.', true); }
+        await carregar2fa();
+        return avisar('Verificação em duas etapas ativada.');
+      }
+      // Restos de uma ativação que não foi concluída
+      const { data: atuais } = await db.auth.mfa.listFactors();
+      for (const f of atuais?.all ?? []) if (f.status === 'unverified') await db.auth.mfa.unenroll({ factorId: f.id });
+      const { data, error } = await db.auth.mfa.enroll({ factorType: 'totp', issuer: 'Painel Fisconti' });
+      if (error) return erro('ativar a verificação', error);
+      fatorNovo = data.id;
+      $<HTMLImageElement>('#qr-2fa').src = 'data:image/svg+xml;utf-8,' + encodeURIComponent(data.totp.qr_code.replace(/^data:[^,]*,/, ''));
+      $('#chave-2fa').textContent = data.totp.secret;
+      $('#passos-2fa').hidden = false;
+      codigo2fa.required = true;
+      acao2fa.textContent = 'Confirmar código';
+      codigo2fa.focus();
+    } finally {
+      acao2fa.disabled = false;
+    }
+  });
 
   $<HTMLFormElement>('#form-senha').addEventListener('submit', async (e) => {
     e.preventDefault();

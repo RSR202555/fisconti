@@ -18,8 +18,8 @@
 .marca svg { width: min(100%, 300px); height: auto; }
 .marca p { margin: 0; max-width: 15ch; font-family: var(--serif); font-size: clamp(2.2rem, 4.2vw, 3.7rem); line-height: 1.12; }
 .marca em { color: var(--dourado-claro); }
-#login { align-self: center; justify-self: center; display: grid; gap: 1.2rem; width: min(100% - 3rem, 380px); padding: 2.5rem 0; }
-#login h1 { margin-bottom: .6rem; }
+#login, #codigo { align-self: center; justify-self: center; display: grid; gap: 1.2rem; width: min(100% - 3rem, 380px); padding: 2.5rem 0; }
+#login h1, #codigo h1 { margin-bottom: .6rem; }
 
 /* Estrutura */
 #app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
@@ -138,6 +138,9 @@
 .mesa { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.2rem; align-items: start; }
 .campos { display: grid; gap: 1.2rem; align-content: start; }
 .campos p { margin: 0; color: var(--texto-suave); }
+#passos-2fa { display: grid; gap: 1rem; }
+#passos-2fa img { border: 1px solid var(--linha); border-radius: 8px; background: #fff; }
+#passos-2fa code { overflow-wrap: anywhere; color: var(--verde); font-weight: 600; }
 .linha { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1rem; }
 .formatos { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .7rem; }
 .formatos button, #tirar-capa { padding: .45rem .85rem; border: 1px solid #cfc8bb; border-radius: 8px; background: var(--fundo); color: var(--verde); font-size: .88rem; }
@@ -164,7 +167,7 @@
   .marca { gap: 1.6rem; padding: 2rem 1.5rem; }
   .marca svg { width: 210px; }
   .marca p { font-size: 1.8rem; max-width: 22ch; }
-  #login { align-self: start; }
+  #login, #codigo { align-self: start; }
   #app { display: block; padding-bottom: 4.6rem; }
   #app > aside { position: static; height: auto; flex-direction: row; align-items: center; justify-content: space-between; padding: .9rem 1rem; }
   #app > aside > svg { width: 150px; margin: 0; }
