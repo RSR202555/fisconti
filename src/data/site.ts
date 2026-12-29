@@ -13,7 +13,7 @@ export const SITE = {
   cidade: 'Sátiro Dias – BA',
   // TODO: endereço completo, CNPJ e CRC pendentes com o cliente
   endereco: 'Sátiro Dias – BA',
-  // Ponto exato do escritório no mapa (seção "Onde estamos")
+  // Ponto exato do escritório no mapa (seção "Onde estamos" e página /como-chegar)
   coordenadas: { lat: -11.606186866760254, lng: -38.581077575683594 },
   cnpj: '',
   crc: '',
@@ -23,6 +23,9 @@ const ponto = `${SITE.coordenadas.lat},${SITE.coordenadas.lng}`;
 export const MAPA = {
   embed: `https://maps.google.com/maps?q=${ponto}&z=17&hl=pt-BR&output=embed`,
   rota: `https://www.google.com/maps/dir/?api=1&destination=${ponto}`,
+  waze: `https://waze.com/ul?ll=${ponto}&navigate=yes`,
+  apple: `https://maps.apple.com/?daddr=${ponto}`,
+  local: `https://www.google.com/maps/search/?api=1&query=${ponto}`,
 };
 
 export function linkWhatsApp(mensagem = 'Olá! Vim pelo site e gostaria de falar com a Fisconti.') {

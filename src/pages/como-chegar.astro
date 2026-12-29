@@ -1,0 +1,82 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { MAPA, SITE, linkWhatsApp } from '../data/site';
+---
+<Base title="Como chegar" description={`Veja no mapa onde fica a Fisconti em ${SITE.cidade} e abra a rota no Google Maps, no Waze ou no Mapas da Apple.`}>
+  <section class="tela on-dark">
+    <div class="painel">
+      <span class="eyebrow">Como chegar</span>
+      <h1>Venha até a Fisconti.</h1>
+      <p class="endereco"><Icon name="mapa" /><span>{SITE.endereco}</span></p>
+      <p class="dica">Escolha o aplicativo e a rota começa de onde você estiver.</p>
+      <div class="rotas">
+        <a class="btn btn-gold" href={MAPA.rota} target="_blank" rel="noopener">Abrir no Google Maps</a>
+        <a class="btn btn-ghost" href={MAPA.waze} target="_blank" rel="noopener">Waze</a>
+        <a class="btn btn-ghost" href={MAPA.apple} target="_blank" rel="noopener">Apple</a>
+      </div>
+      <div class="extras">
+        <a href={linkWhatsApp('Olá! Gostaria de combinar uma visita ao escritório da Fisconti.')} target="_blank" rel="noopener"><Icon name="whatsapp" /> Combinar um horário</a>
+        <button type="button" data-copiar={MAPA.local}><Icon name="copiar" /> Copiar localização</button>
+      </div>
+      <p class="aviso" role="status" data-aviso></p>
+    </div>
+    <div class="mapa">
+      <iframe title={`Mapa com a localização da Fisconti em ${SITE.cidade}`} src={MAPA.embed} referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-copiar]')!;
+  const aviso = document.querySelector<HTMLElement>('[data-aviso]')!;
+  botao.addEventListener('click', async () => {
+    const link = botao.dataset.copiar!;
+    try {
+      await navigator.clipboard.writeText(link);
+      aviso.textContent = 'Link copiado.';
+    } catch {
+      aviso.textContent = `Não foi possível copiar. O link é: ${link}`;
+    }
+  });
+</script>
+
+<style>
+  /* O mapa vai até o topo da tela: aqui o cabeçalho é sempre sólido, senão o menu some sobre ele. */
+  :global(body .header[data-header]) { background: var(--verde); padding: 0.8rem 0; }
+
+  .tela { --topo: 70px; display: grid; grid-template-columns: minmax(420px, 42%) 1fr; min-height: 100svh; padding-top: var(--topo); }
+  .painel {
+    display: flex; flex-direction: column; justify-content: center;
+    /* alinha o texto com a logo do cabeçalho */
+    padding: 4rem clamp(2rem, 5vw, 5rem) 4rem max(1.25rem, calc((100vw - var(--max)) / 2));
+    background: linear-gradient(rgba(6, 45, 42, 0.975), rgba(6, 45, 42, 0.975)), url('/brand/estampa.png') center/340px;
+  }
+  .painel > * { animation: fade-up 1.1s var(--ease) both; }
+  h1 { font-size: clamp(2.6rem, 4.6vw, 4.2rem); margin-bottom: 1.6rem; }
+  .endereco { display: flex; align-items: center; gap: 0.8rem; margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 500; }
+  .endereco :global(svg) { width: 24px; height: 24px; flex: none; color: var(--dourado-claro); }
+  .dica { margin: 0 0 2rem; color: rgba(222, 215, 205, 0.82); }
+  .rotas { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; max-width: 420px; }
+  .rotas .btn-gold { grid-column: 1 / -1; padding-block: 1.15rem; }
+
+  .extras { display: flex; flex-wrap: wrap; gap: 0.4rem 2rem; max-width: 420px; margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid rgba(222, 215, 205, 0.18); }
+  .extras a, .extras button {
+    display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0;
+    background: none; border: 0; color: inherit; font: 500 0.9rem/1.4 var(--sans); text-decoration: none; cursor: pointer; transition: color 0.25s;
+  }
+  .extras a:hover, .extras button:hover { color: var(--dourado-claro); }
+  .extras :global(svg) { width: 20px; height: 20px; flex: none; color: var(--dourado-claro); }
+  .aviso { min-height: 1.7em; margin: 0.4rem 0 0; max-width: 420px; font-size: 0.85rem; overflow-wrap: anywhere; }
+
+  .mapa { position: relative; background: var(--areia); }
+  /* Suaviza as cores do Google para combinar com a paleta */
+  .mapa iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: sepia(0.28) saturate(0.8); }
+
+  @media (max-width: 900px) {
+    .tela { grid-template-columns: 1fr; min-height: 0; }
+    .painel { padding: 3rem 1.25rem 2rem; }
+    .rotas, .extras, .aviso { max-width: none; }
+    .mapa { height: 70svh; min-height: 380px; }
+  }
+</style>
