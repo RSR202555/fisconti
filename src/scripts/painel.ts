@@ -6,11 +6,13 @@ const CHAVE = import.meta.env.PUBLIC_SUPABASE_KEY;
 
 const SITUACOES: Record<string, string> = { novo: 'Novos', contatado: 'Contatados', avaliacao: 'Em avaliação', cliente: 'Viraram clientes', perdido: 'Sem interesse' };
 const EMPRESAS: Record<string, string> = { mei: 'MEI', cnpj: 'CNPJ', sem: 'Ainda não abriu' };
+const veioDoContato = (l: Lead) => l.oferta === 'contato'; // seção Contato do site, e não a oferta
+const tipoEmpresa = (l: Lead) => l.perfil || EMPRESAS[l.empresa ?? ''] || 'Não informado';
 const LIMITE = 500;
 const DIAS = 14;
 const VISUAL: Record<string, { icone: string; tema: string }> = JSON.parse(document.body.dataset.visual!);
 
-interface Lead { id: string; criado_em: string; nome: string; whatsapp: string; email: string; empresa: string; cnpj: string | null; status: string; observacoes: string }
+interface Lead { id: string; criado_em: string; nome: string; whatsapp: string; email: string | null; empresa: string | null; cnpj: string | null; oferta: string; perfil: string | null; mensagem: string | null; status: string; observacoes: string }
 interface Post { id: string; slug: string; titulo: string; descricao: string; conteudo: string; categoria: string; imagem: string | null; autor: string; data: string; publicado: boolean }
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -116,7 +118,7 @@ function iniciar(db: SupabaseClient) {
   }
   function linkZap(l: Lead) {
     const fone = l.whatsapp.length <= 11 ? '55' + l.whatsapp : l.whatsapp;
-    const ola = `Olá, ${l.nome.split(' ')[0]}! Aqui é da Fisconti. Recebemos o seu pedido de diagnóstico gratuito.`;
+    const ola = `Olá, ${l.nome.split(' ')[0]}! Aqui é da Fisconti. Recebemos ${veioDoContato(l) ? 'a sua mensagem pelo site' : 'o seu pedido de diagnóstico gratuito'}.`;
     return el('a', { className: 'btn btn-gold', href: `https://wa.me/${fone}?text=${encodeURIComponent(ola)}`, target: '_blank', rel: 'noopener' }, icone('whatsapp'), 'Chamar no WhatsApp');
   }
   const foneBonito = (f: string) => f.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
@@ -165,20 +167,20 @@ function iniciar(db: SupabaseClient) {
       return $('#proximo').replaceChildren(
         el('p', { className: 'rot', textContent: 'Próximo atendimento' }),
         el('h2', { textContent: leads.length ? 'Todos já foram atendidos' : 'Seu primeiro contato vai aparecer aqui' }),
-        el('p', { textContent: leads.length ? 'Aproveite para retomar quem está em avaliação.' : 'Assim que alguém responder à oferta do site, você vê o nome e já pode chamar.' }));
+        el('p', { textContent: leads.length ? 'Aproveite para retomar quem está em avaliação.' : 'Assim que alguém responder à oferta ou enviar uma mensagem pelo site, você vê o nome e já pode chamar.' }));
     }
     const ver = el('button', { className: 'btn btn-ghost', textContent: 'Ver ficha' });
     ver.addEventListener('click', () => abrirFicha(l));
     $('#proximo').replaceChildren(
       el('p', { className: 'rot', textContent: 'Próximo atendimento' }),
       el('h2', { textContent: l.nome }),
-      el('p', { textContent: `${EMPRESAS[l.empresa]}, pediu o diagnóstico ${haQuanto(l.criado_em)}` }),
+      el('p', { textContent: `${tipoEmpresa(l)}, ${veioDoContato(l) ? 'enviou uma mensagem' : 'pediu o diagnóstico'} ${haQuanto(l.criado_em)}` }),
       el('div', { className: 'acoes' }, linkZap(l), ver));
   }
   function desenharGrafico() {
     const contar = (datas: string[]) => datas.reduce((m, d) => { const k = chaveDia(new Date(d)); return m.set(k, (m.get(k) ?? 0) + 1); }, new Map<string, number>());
     const porClique = contar(cliques);
-    const porLead = contar(leads.map((l) => l.criado_em));
+    const porLead = contar(leads.filter((l) => !veioDoContato(l)).map((l) => l.criado_em));
     const dias = Array.from({ length: DIAS }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - DIAS + 1 + i);
@@ -212,7 +214,7 @@ function iniciar(db: SupabaseClient) {
   function desenharQuadro() {
     const q = busca.value.trim().toLowerCase();
     const digitos = q.replace(/[^0-9a-z]/g, '');
-    const achados = leads.filter((l) => !q || l.nome.toLowerCase().includes(q) || l.email.toLowerCase().includes(q) || (digitos && `${l.whatsapp} ${(l.cnpj ?? '').toLowerCase()}`.includes(digitos)));
+    const achados = leads.filter((l) => !q || l.nome.toLowerCase().includes(q) || (l.email ?? '').toLowerCase().includes(q) || (digitos && `${l.whatsapp} ${(l.cnpj ?? '').toLowerCase()}`.includes(digitos)));
     $('#quadro').replaceChildren(...Object.entries(SITUACOES).map(([id, nome]) => {
       const daqui = achados.filter((l) => l.status === id);
       const col = el('div', { className: 'etapa' }, el('h3', {}, nome, el('span', { textContent: String(daqui.length) })), ...daqui.map(cartao),
@@ -226,7 +228,7 @@ function iniciar(db: SupabaseClient) {
   }
   function cartao(l: Lead) {
     const c = el('div', { className: 'pessoa', draggable: true, tabIndex: 0, role: 'button' },
-      el('span', { className: 'inicial', textContent: iniciais(l.nome), ariaHidden: 'true' }), el('strong', { textContent: l.nome }), el('small', { textContent: `${EMPRESAS[l.empresa]}, ${haQuanto(l.criado_em)}` }));
+      el('span', { className: 'inicial', textContent: iniciais(l.nome), ariaHidden: 'true' }), el('strong', { textContent: l.nome }), el('small', { textContent: `${tipoEmpresa(l)}, ${haQuanto(l.criado_em)}` }));
     c.addEventListener('click', () => abrirFicha(l));
     c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFicha(l); } });
     c.addEventListener('dragstart', (e) => { arrastado = l; e.dataTransfer!.setData('text/plain', l.id); e.dataTransfer!.effectAllowed = 'move'; c.classList.add('indo'); });
@@ -264,12 +266,13 @@ function iniciar(db: SupabaseClient) {
     ficha.onclose = () => { if (obs.value !== l.observacoes) salvar.click(); }; // não perde o que foi digitado
     ficha.replaceChildren(
       el('div', { className: 'ficha-topo' }, fechar, el('h2', { id: 'ficha-nome', textContent: l.nome }),
-        el('p', { textContent: `Pediu o diagnóstico em ${new Date(l.criado_em).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' })}` }), linkZap(l)),
+        el('p', { textContent: `${veioDoContato(l) ? 'Enviou uma mensagem' : 'Pediu o diagnóstico'} em ${new Date(l.criado_em).toLocaleString('pt-BR', { dateStyle: 'long', timeStyle: 'short' })}` }), linkZap(l)),
       el('div', { className: 'ficha-corpo' },
         el('ul', {},
           el('li', {}, icone('whatsapp'), foneBonito(l.whatsapp)),
-          el('li', {}, icone('email'), el('a', { href: `mailto:${encodeURIComponent(l.email)}`, textContent: l.email })),
-          el('li', {}, icone('predio'), EMPRESAS[l.empresa] + (l.cnpj ? `, ${l.cnpj.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')}` : ''))),
+          ...(l.email ? [el('li', {}, icone('email'), el('a', { href: `mailto:${encodeURIComponent(l.email)}`, textContent: l.email }))] : []),
+          el('li', {}, icone('predio'), tipoEmpresa(l) + (l.cnpj ? `, ${l.cnpj.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')}` : ''))),
+        ...(l.mensagem ? [el('div', { className: 'recado' }, el('strong', { textContent: 'Mensagem' }), el('p', { textContent: l.mensagem }))] : []),
         el('fieldset', {}, el('legend', { textContent: 'Etapa' }), el('div', { className: 'chips' }, ...etapas)),
         el('label', {}, 'Anotações', obs),
         el('div', { className: 'acoes' }, salvar), excluir));
@@ -424,7 +427,7 @@ function iniciar(db: SupabaseClient) {
   ajustes.addEventListener('submit', async (e) => {
     e.preventDefault();
     const { error } = await db.from('config').update({ url_publicacao: campoUrl.value.trim() }).eq('id', 1).select('id').single();
-    if (error) return error.code === '23514' ? avisar('Use o endereço que começa com https://api.netlify.com/build_hooks/', true) : erro('salvar os ajustes', error);
+    if (error) return error.code === '23514' ? avisar('Use o endereço do Deploy Hook, que começa com https://api.vercel.com/v1/integrations/deploy/', true) : erro('salvar os ajustes', error);
     avisar('Ajustes salvos.');
   });
   $('#publicar').addEventListener('click', () => publicarSite());

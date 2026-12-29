@@ -262,14 +262,13 @@ const faq = [
           <li><Icon name="mapa" /><span>{SITE.endereco} · Atendimento online para todo o Brasil</span></li>
         </ul>
       </div>
-      <form class="form reveal reveal-right" name="contato" method="POST" action="/obrigado" data-netlify="true" netlify-honeypot="empresa-site">
-        <input type="hidden" name="form-name" value="contato" />
-        <p class="sr-only"><label>Não preencha: <input name="empresa-site" /></label></p>
+      <form class="form reveal reveal-right" name="contato" method="POST" data-contato data-whatsapp={SITE.whatsapp}>
+        <p class="sr-only" aria-hidden="true"><label>Não preencha: <input name="empresa-site" tabindex="-1" autocomplete="off" /></label></p>
         <div class="row">
-          <label>Nome<input name="nome" required autocomplete="name" /></label>
+          <label>Nome<input name="nome" required minlength="2" maxlength="120" autocomplete="name" /></label>
           <label>WhatsApp<input name="telefone" type="tel" required autocomplete="tel" placeholder="(00) 00000-0000" /></label>
         </div>
-        <label>E-mail<input name="email" type="email" autocomplete="email" /></label>
+        <label>E-mail<input name="email" type="email" maxlength="160" autocomplete="email" /></label>
         <label>Sua empresa é
           <select name="perfil">
             <option>MEI</option>
@@ -280,8 +279,10 @@ const faq = [
             <option>Ainda vou abrir</option>
           </select>
         </label>
-        <label>Mensagem<textarea name="mensagem" rows="4" required></textarea></label>
+        <label>Mensagem<textarea name="mensagem" rows="4" required maxlength="3000"></textarea></label>
         <label class="check"><input type="checkbox" name="consentimento" required /> <span>Concordo com o uso dos meus dados para retorno do contato, conforme a <a href="/politica-de-privacidade">Política de Privacidade</a>.</span></label>
+        <p class="contato-aviso" role="alert" hidden></p>
+        <a class="btn btn-ghost" data-zap target="_blank" rel="noopener" hidden><Icon name="whatsapp" /> Enviar pelo WhatsApp</a>
         <button class="btn btn-gold" type="submit">Enviar mensagem</button>
       </form>
     </div>
@@ -311,6 +312,48 @@ const faq = [
     </div>
   </section>
 </Base>
+
+<script>
+  import { registrar } from '../scripts/supabase-publico';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contato]');
+  if (form) {
+    const aviso = form.querySelector<HTMLElement>('.contato-aviso')!;
+    const zap = form.querySelector<HTMLAnchorElement>('[data-zap]')!;
+    const enviar = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+    const falha = (msg: string, foco: HTMLElement) => { aviso.textContent = msg; aviso.hidden = false; foco.focus(); };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      aviso.hidden = zap.hidden = true;
+      const f = new FormData(form);
+      const texto = (n: string) => String(f.get(n) ?? '').trim();
+      const campo = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+      const whatsapp = texto('telefone').replace(/\D/g, '');
+
+      if (texto('nome').length < 2) return falha('Informe o seu nome.', campo('nome'));
+      if (!/^\d{10,13}$/.test(whatsapp)) return falha('Informe o WhatsApp com DDD.', campo('telefone'));
+      if (texto('email') && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(texto('email'))) return falha('Confira o e-mail informado.', campo('email'));
+      if (!texto('mensagem')) return falha('Escreva a sua mensagem.', campo('mensagem'));
+      if (texto('empresa-site')) return location.assign('/obrigado'); // robô
+
+      enviar.disabled = true;
+      try {
+        await registrar('leads', { nome: texto('nome'), whatsapp, email: texto('email') || null, perfil: texto('perfil'), mensagem: texto('mensagem'), oferta: 'contato', consentimento: true });
+        form.reset();
+        location.assign('/obrigado');
+      } catch {
+        // O contato não se perde: a pessoa pode mandar a mesma mensagem pelo WhatsApp.
+        const msg = `Olá! Vim pelo site.\nNome: ${texto('nome')}${texto('email') ? `\nE-mail: ${texto('email')}` : ''}\nEmpresa: ${texto('perfil')}\n\n${texto('mensagem')}`;
+        zap.href = `https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(msg)}`;
+        zap.hidden = false;
+        falha('Não conseguimos enviar a mensagem agora. Envie pelo WhatsApp, já deixamos o texto pronto:', zap);
+      } finally {
+        enviar.disabled = false;
+      }
+    });
+  }
+</script>
 
 <style>
   em { font-style: italic; color: var(--dourado); }
@@ -461,6 +504,9 @@ const faq = [
   .form .check input { width: auto; margin-top: .25rem; accent-color: var(--dourado-claro); }
   .form .check a { color: var(--dourado-claro); }
   .form button { justify-self: start; margin-top: .5rem; }
+  .form [hidden] { display: none; }
+  .form .btn-ghost { justify-self: start; }
+  .contato-aviso { margin: 0; color: #f6b9a5; font-weight: 500; font-size: .92rem; }
 
   .localizacao { overflow: hidden; }
   .localizacao em { color: inherit; }

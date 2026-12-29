@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // Só no `npm run dev`: relê os artigos do Supabase ao abrir a página inicial ou o blog.
-// No site publicado, quem atualiza é o build hook da Netlify (painel → Ajustes).
+// No site publicado, quem atualiza é o Deploy Hook da Vercel (painel → Ajustes).
 const artigosAoVivo = {
   name: 'artigos-ao-vivo',
   hooks: {

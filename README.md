@@ -25,7 +25,7 @@ Painel local: http://localhost:4321/admin/index.html → botão **Entrar** (sem 
 
 ## Painel e banco de dados (/painel)
 
-O painel em `/painel` reúne os **contatos da oferta** (gráfico de cliques, quadro de etapas e ficha com anotações), os **artigos do blog** com prévia e os ajustes, inclusive a troca de senha. Usa o Supabase. Enquanto ele não estiver conectado, o blog lê `src/content/blog` e o formulário da oferta encaminha a pessoa para o WhatsApp.
+O painel em `/painel` reúne os **contatos da oferta e da seção Contato** (gráfico de cliques, quadro de etapas e ficha com anotações), os **artigos do blog** com prévia e os ajustes, inclusive a troca de senha. Usa o Supabase. Enquanto ele não estiver conectado, o blog lê `src/content/blog` e o formulário da oferta encaminha a pessoa para o WhatsApp.
 
 ### Conectar (uma vez)
 
@@ -35,12 +35,18 @@ O painel em `/painel` reúne os **contatos da oferta** (gráfico de cliques, qua
 4. **SQL Editor**: colar o `supabase/completo.sql` inteiro e executar. O resultado deve dizer "Tudo pronto!". (Os arquivos `01`, `02` e `03` são as mesmas partes, separadas.)
 5. **Authentication → Sign In / Providers**: desligar *Allow new users to sign up*.
 6. **Project Settings → API Keys**: copiar a URL do projeto e a chave **publishable** (ou *anon*). Nunca usar a *secret* / *service_role*.
-7. Copiar `.env.example` para `.env`, preencher e reiniciar `npm run dev`. Na Netlify, criar as mesmas variáveis em *Environment variables*.
-8. Netlify → *Build & deploy → Build hooks → Add build hook*: copiar o endereço e salvar em `/painel` → **Ajustes**. Assim o site se atualiza quando um artigo publicado muda.
+7. Copiar `.env.example` para `.env`, preencher e reiniciar `npm run dev`. Na Vercel, criar as mesmas variáveis em *Settings → Environment Variables* e refazer o deploy.
+8. Vercel → *Settings → Git → Deploy Hooks*: criar um para a branch `main`, copiar o endereço e salvar em `/painel` → **Ajustes**. Assim o site se atualiza quando um artigo publicado muda.
 
-Localmente, os artigos são relidos do banco ao abrir ou recarregar o blog. No site publicado, eles aparecem depois que a Netlify refaz o site (item 8).
+Localmente, os artigos são relidos do banco ao abrir ou recarregar o blog. No site publicado, eles aparecem depois que a Vercel refaz o site (item 8).
+
+Banco criado antes de as mensagens da seção Contato irem para o painel: executar uma vez `supabase/04-contato-e-vercel.sql`.
 
 Depois de conectar, os artigos são editados em `/painel`; a parte de blog do `/admin` deixa de valer. O `/admin` continua servindo para os prints de depoimentos.
+
+### Banco sempre ativo
+
+O plano gratuito do Supabase pausa projetos sem uso por cerca de 7 dias. O Cron da Vercel (`crons` em `vercel.json`) chama `/api/manter-banco-ativo` todo dia, por volta das 6h de Brasília, e faz uma leitura mínima. Acompanhar em Vercel → *Settings → Cron Jobs*.
 
 ## Painel de publicações (/admin)
 
@@ -62,7 +68,7 @@ Cada publicação vira um commit no GitHub e a Netlify republica o site automati
    - Netlify → Site configuration → **Access & security → OAuth → Install provider → GitHub** (colar Client ID e Secret).
 5. Criar uma conta GitHub para o cliente e adicioná-la como **colaboradora** do repositório.
 6. Domínio: registrar (Registro.br) e apontar na Netlify; atualizar `site` em `astro.config.mjs` e `site_url` no `config.yml`.
-7. Formulário de contato: já usa **Netlify Forms** — ativar notificação por e-mail em *Forms → Form notifications*.
+7. Formulário de contato: grava no Supabase e aparece em `/painel` → **Contatos** (não envia notificação por e-mail).
 
 O cliente acessa `https://dominio/admin`, clica em **Entrar com GitHub** e publica.
 
