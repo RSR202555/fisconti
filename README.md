@@ -47,13 +47,24 @@ Os prints de depoimentos são trocados em `src/data/depoimentos.json` (imagens e
 - **Limite de envios:** 5 mensagens por hora por visitante e 100 no total (`limitar_envios`, no SQL). Acima disso, o site oferece o WhatsApp.
 - **Cabeçalhos:** a CSP em `vercel.json` só libera os endereços já usados. Um serviço externo novo (mapa, vídeo, métricas) precisa ser incluído ali.
 
+### Aviso por e-mail a cada contato
+
+Quando um contato é gravado, o banco chama `/api/avisar-contato`, que envia o aviso da caixa `fisconti@fisconti.com.br` para ela mesma. "Responder" já escreve para o cliente. Para ativar, uma vez e nesta ordem:
+
+1. Publicar o site com `api/avisar-contato.js`.
+2. Supabase → **SQL Editor**: executar `supabase/06-aviso-por-email.sql` e copiar o `AVISO_SEGREDO` que aparece no resultado.
+3. Vercel → *Settings → Environment Variables* (ambiente *Production*): criar `SMTP_USUARIO` (`fisconti@fisconti.com.br`), `SMTP_SENHA` (senha da caixa na Hostinger) e `AVISO_SEGREDO`. Nunca usar o prefixo `PUBLIC_` nelas.
+4. Refazer o deploy e enviar um contato de teste pelo site.
+
+Se o aviso falhar, o contato continua no painel, mas não há nova tentativa. Ver o motivo em Vercel → *Logs*. Ao trocar a senha da caixa, atualizar `SMTP_SENHA` e refazer o deploy.
+
 ### Banco sempre ativo
 
 O plano gratuito do Supabase pausa projetos sem uso por cerca de 7 dias. O Cron da Vercel (`crons` em `vercel.json`) chama `/api/manter-banco-ativo` todo dia, por volta das 6h de Brasília, e faz uma leitura mínima. Acompanhar em Vercel → *Settings → Cron Jobs*.
 
 ## Colocar no ar
 
-A Vercel publica sozinha a cada envio para a branch `main` do GitHub. O formulário de contato grava no Supabase e aparece em `/painel` → **Contatos** (não envia notificação por e-mail).
+A Vercel publica sozinha a cada envio para a branch `main` do GitHub. O formulário de contato grava no Supabase e aparece em `/painel` → **Contatos** e, com o aviso ativado, também chega por e-mail.
 
 ## Pendências de conteúdo (cliente)
 - Foto profissional do Ronielder (substituir o bloco "Foto de Ronielder Pires" em `index.astro`)
