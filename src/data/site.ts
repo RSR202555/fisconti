@@ -5,8 +5,7 @@ export const SITE = {
     'Contabilidade descomplicada para pequenas e médias empresas, MEI, profissionais da saúde, advogados e produtores rurais. Atendimento humanizado, online e presencial.',
   whatsapp: '5575992476046',
   whatsappExibicao: '(75) 99247-6046',
-  // TODO: e-mail será atualizado pelo cliente
-  email: 'assessoriafiscal.rp@gmail.com',
+  email: 'fisconti@fisconti.com.br',
   instagram: [
     { handle: '@fisconticontabilidade', url: 'https://instagram.com/fisconticontabilidade' },
     { handle: '@contador.ronipires', url: 'https://instagram.com/contador.ronipires' },

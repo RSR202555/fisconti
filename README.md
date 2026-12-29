@@ -58,6 +58,6 @@ A Vercel publica sozinha a cada envio para a branch `main` do GitHub. O formulá
 ## Pendências de conteúdo (cliente)
 - Foto profissional do Ronielder (substituir o bloco "Foto de Ronielder Pires" em `index.astro`)
 - Depoimentos reais (`src/data/depoimentos.json`)
-- E-mail definitivo, endereço completo, CNPJ e CRC (`src/data/site.ts`)
+- Endereço completo, CNPJ e CRC (`src/data/site.ts`)
 - Revisar os 3 posts iniciais do blog
 - Confirmar a fonte exata do logotipo (títulos usam Cormorant Garamond como aproximação)
