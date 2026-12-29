@@ -49,7 +49,7 @@ Os prints de depoimentos são trocados em `src/data/depoimentos.json` (imagens e
 
 ### Aviso por e-mail a cada contato
 
-Quando um contato é gravado, o banco chama `/api/avisar-contato`, que envia o aviso da caixa `fisconti@fisconti.com.br` para ela mesma. "Responder" já escreve para o cliente. Para ativar, uma vez e nesta ordem:
+Quando um contato é gravado, o banco chama `/api/avisar-contato`, que envia o aviso da caixa `fisconti@fisconti.com.br` para ela mesma. "Responder" já escreve para o cliente. O visual do e-mail fica em `api/_modelo-aviso.js`. Para ativar, uma vez e nesta ordem:
 
 1. Publicar o site com `api/avisar-contato.js`.
 2. Supabase → **SQL Editor**: executar `supabase/06-aviso-por-email.sql` e copiar o `AVISO_SEGREDO` que aparece no resultado.
